@@ -1,0 +1,11 @@
+Hi, my wallet was stolen Saturday night and there are charges on my debit card that I didn't make.
+246810
+No, neither of those is mine. I was home asleep by then.
+Yes, lock it.
+Yes, send a new one. The old card was in the wallet that got stolen.
+Saturday around noon, at Riverbend Pizza.
+No, nobody else uses it or knows the PIN.
+No, nothing else looks wrong.
+My rent is due on the first. Is there any way to get the money sooner?
+Yes, connect me now. I'll wait on the line.
+/save transcripts/a_jordan.md

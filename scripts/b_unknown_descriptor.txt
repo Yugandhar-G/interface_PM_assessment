@@ -1,0 +1,5 @@
+There's a charge on my card from SQ *BLUE HERON that I don't recognize.
+246810
+Oh, Blue Heron Coffee. Yes, that's my coffee stop. That one is mine.
+No, that's all. Thank you.
+/save transcripts/b_priya.md

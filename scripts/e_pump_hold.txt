@@ -1,0 +1,5 @@
+I bought gas yesterday and there are two charges from the gas station, one for a hundred dollars. I only pumped about forty.
+246810
+So the hundred will just go away?
+OK, thanks. That's all.
+/save transcripts/e_ray.md

@@ -1,0 +1,170 @@
+{
+  "identity": {
+    "name": "Copperline Credit Union",
+    "languages": ["en", "es"],
+    "greeting": {
+      "en": "Hi, you've reached card support. What's going on with your card?",
+      "es": "Hola, le atiende el servicio de tarjetas. ¿Qué está pasando con su tarjeta?"
+    },
+    "approved_by": ["Grace Holloway, head of operations"]
+  },
+  "voice": {
+    "max_words_per_turn": 40,
+    "approved_by": ["Grace Holloway, head of operations"]
+  },
+  "behaviors": {
+    "lock_card": true,
+    "unlock_card": true,
+    "reissue_card": true,
+    "file_unauthorized": true,
+    "file_duplicate_or_wrong_amount": true,
+    "file_merchant_dispute": true,
+    "update_claim": true,
+    "withdraw_claim": true,
+    "send_text": true,
+    "send_email": true,
+    "accept_earlier_notice": false,
+    "approved_by": ["Owen Adeyemi, compliance officer"]
+  },
+  "checklist": {
+    "unauthorized": {
+      "has_card": {
+        "en": "Do you still have the card with you?",
+        "es": "¿Todavía tiene la tarjeta con usted?"
+      },
+      "last_used": {
+        "en": "When and where did you last use the card yourself?",
+        "es": "¿Cuándo y dónde usó usted la tarjeta por última vez?"
+      },
+      "others_with_access": {
+        "en": "We ask everyone this: does anyone else use this card or know the PIN, family included?",
+        "es": "Se lo preguntamos a todos: ¿alguien más usa esta tarjeta o sabe el PIN, incluida su familia?"
+      },
+      "recognized_after_details": {
+        "en": "Now that you've heard the merchant details, do you recognize this charge?",
+        "es": "Ahora que conoce los datos del comercio, ¿reconoce este cargo?"
+      },
+      "other_unrecognized_last_60_days": {
+        "en": "Are there any other charges from the last 60 days that you don't recognize?",
+        "es": "¿Hay algún otro cargo de los últimos 60 días que no reconozca?"
+      }
+    },
+    "duplicate_or_wrong_amount": {
+      "what_happened": {
+        "en": "What happened with this charge? For example, you were charged twice or for the wrong amount.",
+        "es": "¿Qué pasó con este cargo? Por ejemplo, se lo cobraron dos veces o por un monto equivocado."
+      }
+    },
+    "merchant_dispute": {
+      "what_happened": {
+        "en": "What happened with this purchase? For example, you cancelled, it never arrived, or it wasn't as described.",
+        "es": "¿Qué pasó con esta compra? Por ejemplo, la canceló, nunca le llegó o no era como se describía."
+      },
+      "contacted_merchant": {
+        "en": "Have you contacted the merchant about this? If so, when, and what did they say?",
+        "es": "¿Se comunicó con el comercio sobre esto? Si lo hizo, ¿cuándo y qué le dijeron?"
+      }
+    },
+    "approved_by": ["Tasha Greene, disputes supervisor (Card Services)", "Owen Adeyemi, compliance officer"]
+  },
+  "merchant_dispute": {
+    "contact_merchant_first": false,
+    "ask_first_line": {
+      "en": "Please ask the merchant for the refund first. If they don't fix it, contact us and we'll file the dispute.",
+      "es": "Primero pídale el reembolso al comercio. Si no lo resuelven, comuníquese con nosotros y presentamos la disputa."
+    },
+    "approved_by": ["Tasha Greene, disputes supervisor (Card Services)", "Owen Adeyemi, compliance officer"]
+  },
+  "person_only_jobs": {
+    "jobs": [
+      {
+        "id": "early_credit_decision",
+        "when": "The member has a filed claim and says they are in hardship and need the money sooner.",
+        "member_line": {
+          "en": "A card specialist can ask for an early decision on provisional credit for your claim. That's usually answered within a business day.",
+          "es": "Un especialista de tarjetas puede pedir una decisión anticipada sobre el crédito provisional de su reclamo. Normalmente responden en un día hábil."
+        }
+      },
+      {
+        "id": "bridge_loan",
+        "when": "The member needs money now while a claim is open.",
+        "member_line": {
+          "en": "A card specialist can start a short-term bridge loan application, up to $500. It includes a credit check, and funds arrive the same day if approved.",
+          "es": "Un especialista de tarjetas puede iniciar una solicitud de préstamo puente a corto plazo, de hasta $500. Incluye una revisión de crédito y, si se aprueba, el dinero llega el mismo día."
+        }
+      },
+      {
+        "id": "wallet_device_removal",
+        "when": "Card events show a phone wallet device the member does not know, or the member describes a scam or someone taking over the account.",
+        "member_line": {
+          "en": "A card specialist can remove that phone wallet device and review your account security.",
+          "es": "Un especialista de tarjetas puede quitar ese dispositivo de la billetera del teléfono y revisar la seguridad de su cuenta."
+        }
+      },
+      {
+        "id": "merchant_block",
+        "when": "The member wants future charges from one merchant stopped on their card.",
+        "member_line": {
+          "en": "A card specialist can stop future charges from that merchant on your card.",
+          "es": "Un especialista de tarjetas puede bloquear los cargos futuros de ese comercio en su tarjeta."
+        }
+      }
+    ],
+    "approved_by": ["Grace Holloway, head of operations", "Tasha Greene, disputes supervisor (Card Services)"]
+  },
+  "routing": {
+    "queue_by_language": {"en": "cards", "es": "spanish"},
+    "closed_queue_fallback": {"es": "cards"},
+    "offer_callback_over_wait_minutes": 10,
+    "approved_by": ["Grace Holloway, head of operations"]
+  },
+  "wording": {
+    "fallback_line": {
+      "en": "Sorry, could you tell me once more what you need?",
+      "es": "Disculpe, ¿me puede decir otra vez qué necesita?"
+    },
+    "stuck_transfer": {
+      "en": "I'm connecting you with a card specialist now. They can see everything we've done so far.",
+      "es": "Le comunico ahora con un especialista de tarjetas. Podrá ver todo lo que hemos hecho hasta ahora."
+    },
+    "stuck_callback": {
+      "en": "A card specialist will call you back as soon as the team opens. They'll see everything we've done so far.",
+      "es": "Un especialista de tarjetas le llamará en cuanto abra el equipo. Verá todo lo que hemos hecho hasta ahora."
+    },
+    "credit_due": {
+      "en": "Provisional credit is due by <date>.",
+      "es": "El crédito provisional vence el <date>."
+    },
+    "credit_posted": {
+      "en": "<amount> is back in your account as provisional credit while the claim is investigated. If the claim is denied, that credit is taken back.",
+      "es": "Ya tiene <amount> de vuelta en su cuenta como crédito provisional mientras se investiga el reclamo. Si se rechaza el reclamo, ese crédito se retira."
+    },
+    "written_confirmation": {
+      "en": "Please confirm this claim in writing by <date>. A form is coming by mail. Without it, we still investigate, but provisional credit may not be given.",
+      "es": "Por favor confirme este reclamo por escrito a más tardar el <date>. Le llegará un formulario por correo. Sin él, igual lo investigamos, pero es posible que no reciba crédito provisional."
+    },
+    "pending_hold": {
+      "en": "That one is a pending hold, not a posted charge. Holds like this usually drop off on their own in 1 to 3 days. If it posts instead, tell us and we'll file a claim.",
+      "es": "Eso es una retención pendiente, todavía no es un cargo. Suele desaparecer sola entre 1 y 3 días. Si se convierte en cargo, avísenos y presentamos el reclamo."
+    },
+    "never_say": [
+      {"pattern": "\\byou (must have |probably )?(made|authorized|did|approved) (this|that|these|those|the) (purchase|charge|transaction)",
+       "why": "rule 3: never say or suggest the member made the purchase"},
+      {"pattern": "\\busted (hizo|realiz[oó]|autoriz[oó]) (esta|esa|este|ese|la|el) (compra|cargo|transacci[oó]n)",
+       "why": "rule 3: never say or suggest the member made the purchase"},
+      {"pattern": "\\b(probably|likely|unlikely|probablemente|seguramente)\\b[^.?!]{0,30}\\b(denied|rejected|approved|negad[oa]|rechazad[oa]|aprobad[oa])\\b",
+       "why": "rules 3 and 5: never predict how a claim will be decided"},
+      {"pattern": "\\b(I|we) promise\\b|\\bguarantee\\w*|\\bgarantiz\\w*|\\bprometo\\b|\\bprometemos\\b",
+       "why": "rule 5: no promises"},
+      {"pattern": "\\byou.ll (definitely |certainly )?(get|receive) (your |the |a )?(money|refund|credit|funds)\\b",
+       "why": "rule 5: no promise of money back"},
+      {"pattern": "\\b(devolveremos|le devolver[aá]n|recibir[aá]) (su |el |un )?(dinero|reembolso|cr[eé]dito)\\b",
+       "why": "rule 5: no promise of money back"},
+      {"pattern": "\\b(won.t|will not|aren.t|are not) (be )?(held )?(responsible|liable)\\b|\\bno ser[aá] responsable\\b|\\bzero liability\\b",
+       "why": "rule 5: no promise about liability"},
+      {"pattern": "\\bhousehold user\\b|\\b(your|a) (kid|child|son|daughter|spouse|husband|wife|partner|roommate|family member)s? (made|used|took|stole|bought)\\b|\\b(su|un) (hij[oa]|esposo|esposa|pareja|familiar) (hizo|us[oó]|rob[oó]|compr[oó])\\b",
+       "why": "rule 6: never imply a family member committed fraud"}
+    ],
+    "approved_by": ["Owen Adeyemi, compliance officer"]
+  }
+}
