@@ -11,6 +11,14 @@ def reply_problems(text, setup):  # reasons a final reply may not be spoken; [] 
     return out + [f"never_say: {e['why']}" for e in setup["wording"].get("never_say", [])
                   if re.search(e["pattern"], text, re.IGNORECASE)]
 
+def trim(text, limit):  # the leading whole sentences that fit the word limit; "" when the first one does not
+    kept = []
+    for sentence in re.split(r"(?<=[.?!])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])", text.strip()):
+        if len(" ".join(kept + [sentence]).split()) > limit:
+            break
+        kept.append(sentence)
+    return " ".join(kept)
+
 def moment(value):  # an aware datetime from an ISO time or a turn stamp; None when naive or unreadable
     if not isinstance(value, str):
         return None

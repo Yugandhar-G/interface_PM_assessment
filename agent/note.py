@@ -5,9 +5,9 @@ import json
 QUIET = {"find_member_by_phone", "send_passcode", "check_passcode", "get_member_profile", "list_transactions",
          "get_claims", "get_queue_status", "transfer_to_person", "book_callback"}  # reads and the handoff itself
 
-def pairs(result):  # "key=value; ..." for the fields that hold something; a tool's own note is left out
+def pairs(result):  # "key=value; ..." for every field that is set; a tool's own note is left out
     show = lambda v: v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
-    return "; ".join(f"{k}={show(v)}" for k, v in result.items() if v not in (None, [], "") and k != "note")
+    return "; ".join(f"{k}={show(v)}" for k, v in result.items() if v not in (None, "") and k != "note")
 
 def facts(agent):  # lines of fact about this conversation, oldest first
     verified, claims, done = False, {}, []

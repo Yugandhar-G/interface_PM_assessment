@@ -1,0 +1,6 @@
+Hola, me cobraron dos veces la misma compra en el supermercado.
+246810
+Sí, fui una sola vez y pagué una sola vez. El segundo cobro está de más.
+No, nada más.
+Gracias, eso es todo.
+/save transcripts/f_sofia.md

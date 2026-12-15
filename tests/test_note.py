@@ -59,6 +59,21 @@ class HandoffFactsTest(unittest.TestCase):
         self.assertLess(saved.index("## Outcome"), saved.index("## Texts, emails and handoffs"))
 
 
+class TrimTest(unittest.TestCase):
+    def test_retry_that_is_only_too_long_is_cut_to_whole_sentences(self):
+        long_retry = text_reply("Your claim is filed. Then " + "word " * 39 + "end. Anything else?")
+        agent, _, _ = make_agent([LONG, long_retry])
+        self.assertEqual(agent.turn("hi"), "Your claim is filed.")
+        self.assertEqual(agent.messages[-1]["content"][0]["text"], "Your claim is filed.")
+        self.assertTrue(any("retry trimmed" in line for line in agent.transcript))
+        assert_valid_history(self, agent.messages)
+
+    def test_trimmed_text_is_still_checked_against_never_say(self):
+        bad = text_reply("We guarantee it. Then " + "word " * 45 + "end.")
+        agent, _, _ = make_agent([LONG, bad])
+        self.assertEqual(agent.turn("hi"), WORDING["fallback_line"]["en"])
+
+
 class SecondFallbackTest(unittest.TestCase):
     def test_second_fallback_in_a_row_transfers_when_the_queue_is_open(self):
         agent, systems, _ = make_agent([tool_reply(VERIFY), LONG, LONG, LONG, LONG])

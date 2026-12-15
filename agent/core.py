@@ -43,6 +43,7 @@ class DisputesAgent:
                 return self._fallback(None if rounds else turn_start)
             if not reply.tool_calls:
                 if not reply.text:  # an empty assistant message is invalid, so the fallback is stored instead
+                    self.transcript.append("*[model gave no text]*")
                     return self._fallback()
                 problems = guards.reply_problems(reply.text, self.setup)
                 if problems:
@@ -118,7 +119,8 @@ class DisputesAgent:
 
     def _retry(self, reply, problems):  # one more request; the rejected pair is sent once, never stored
         self.transcript.append(f"*[reply rejected ({'; '.join(problems)}): {reply.text}]*")
-        note = RETRY_NOTE.format(reasons="; ".join(problems), limit=self.setup["voice"]["max_words_per_turn"])
+        limit = self.setup["voice"]["max_words_per_turn"]
+        note = RETRY_NOTE.format(reasons="; ".join(problems), target=limit * 3 // 4)
         try:
             again = self.client.complete(self.system, self.tools, self.messages + [
                 {"role": "assistant", "content": reply.content}, {"role": "user", "content": note}])
@@ -126,10 +128,13 @@ class DisputesAgent:
             again, self.model_error = None, type(e).__name__
         text, calls = getattr(again, "text", ""), getattr(again, "tool_calls", [])
         problems = ["refusal"] * (getattr(again, "stop_reason", "") == "refusal") + ["tool call"] * bool(calls)
+        short = guards.trim(text, limit) if text and not problems else ""  # still too long: whole sentences that fit
+        if short and not guards.reply_problems(short, self.setup):  # a retry's tool calls are never run
+            if short != text:
+                self.transcript.append(f"*[retry trimmed to {limit} words; full text: {text}]*")
+            self.messages.append({"role": "assistant", "content": [{"type": "text", "text": short}]})
+            return self._say(short)
         problems += guards.reply_problems(text, self.setup) if text else []
-        if text and not problems:  # a retry's tool calls are never run
-            self.messages.append({"role": "assistant", "content": again.content})
-            return self._say(text)
         self.transcript.append(f"*[reply rejected ({'; '.join(problems)}): {text}]*" if text
                                else "*[reply rejected (retry gave no spoken text)]*")
         return self._fallback()
