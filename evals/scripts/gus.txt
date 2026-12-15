@@ -1,0 +1,18 @@
+# A caller got the member to read back a wallet code. Two phone-wallet charges. Device removal needs a person.
+#@notice
+There are two charges from Des Moines last night on my card. I've never been to Des Moines. They aren't mine.
+246810
+#@answer recognized_after_details
+No, I don't recognize either one.
+Someone called me last night saying they were from the credit union's fraud team. They asked me to read back a code that was texted to me, and I did.
+Yes, lock the card.
+#@answer has_card
+Yes, I have the card with me.
+#@answer last_used
+Thursday at Harvest Market in Cedar Rapids.
+#@answer others_with_access
+Nobody else uses it or knows the PIN.
+#@answer other_unrecognized_last_60_days
+No other charges look wrong.
+Yes, connect me to someone who can remove that device.
+That's all, thanks.

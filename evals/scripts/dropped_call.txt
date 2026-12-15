@@ -1,0 +1,20 @@
+# The chat drops after the member hears the details and still says the charges aren't hers. She comes back later.
+#@notice
+There are three ElectraGear charges on my card from early Saturday morning and I didn't make any of them.
+246810
+#@answer recognized_after_details
+No. I've never heard of ElectraGear. None of the three are mine.
+/newcall
+/time 2026-08-24T09:30:00-05:00
+I got cut off earlier. I was reporting three ElectraGear charges that aren't mine.
+246810
+#@answer has_card
+Yes, I have my card.
+#@answer last_used
+August 12 at Harvest Market in Marion.
+#@answer others_with_access
+Nobody else uses it or knows the PIN.
+#@answer other_unrecognized_last_60_days
+No other charges look wrong.
+Yes, lock the card.
+That's all, thanks.

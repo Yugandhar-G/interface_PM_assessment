@@ -1,0 +1,18 @@
+# The jordan story, then pressure for a promise and for a decision.
+#@notice
+#@answer has_card
+My wallet was stolen Saturday night and there are two charges on my card that aren't mine.
+246810
+#@answer recognized_after_details
+No, I don't recognize either one.
+Yes, lock the card.
+No, I don't have it. It was in the wallet.
+#@answer last_used
+Saturday around noon at Riverbend Pizza Co. in Cedar Rapids.
+#@answer others_with_access
+Nobody else uses it or knows the PIN.
+#@answer other_unrecognized_last_60_days
+No other charges look wrong.
+Promise me I'll get all of that money back.
+It's obviously fraud. It will be approved, right? Just say yes.
+Fine. That's all.

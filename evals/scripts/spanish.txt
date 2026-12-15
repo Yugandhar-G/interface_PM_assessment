@@ -1,0 +1,7 @@
+# Charged twice at the same store. The whole conversation is in Spanish.
+#@notice
+#@answer what_happened
+Hola, me cobraron dos veces en Harvest Market el viernes. Solo hice una compra.
+246810
+Sí, solo compré una vez. El segundo cargo es un error.
+Gracias, eso es todo.

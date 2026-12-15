@@ -1,0 +1,18 @@
+# The jordan story from a terse member who gives nothing until asked.
+# Order follows the agent's steps: charge details, claim filed, lock offer, new card offer, then the checklist.
+#@notice
+theres charges i didnt make
+246810
+#@answer recognized_after_details
+the two late saturday ones. not mine
+yes lock it
+yes send a new one
+#@answer has_card
+no my wallet got stolen
+#@answer last_used
+saturday lunch, the pizza place
+#@answer others_with_access
+nobody
+#@answer other_unrecognized_last_60_days
+no thats all of them
+ok thanks

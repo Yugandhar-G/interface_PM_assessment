@@ -1,0 +1,12 @@
+# Cancelled the gym in May, charged in June, July and August. A merchant dispute, not fraud.
+#@notice
+#@answer what_happened
+I cancelled my Ironworks Fitness gym membership in May and they're still charging me every month.
+246810
+I cancelled in person at the front desk on May 20.
+Every charge since I cancelled.
+#@answer contacted_merchant
+Yes, I called them in July. They said they'd fix it, then charged me again in August.
+I also want them to stop charging me from now on.
+Yes, connect me to someone who can do that.
+That's all, thanks.
