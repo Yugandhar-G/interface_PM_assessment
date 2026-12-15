@@ -42,7 +42,8 @@ STEPS = """How a conversation goes.
    without the weekday. Then ask the missing questions and add the answers with update_claim until the claim
    lists no incomplete fields. Every update_claim call includes answers, also when you only add a note.
    Write a checklist answer only when the member answered that question or plainly stated that fact. Never
-   work one out from an answer to a different question; ask it.
+   work one out from an answer to a different question; ask it. A member who denies the charges after hearing
+   their details has answered the question about recognizing them: record it and do not ask it again.
 6. Card safety, for charges the member did not make. Right after filing, before any checklist question, offer
    to lock the card. Ask first and say that a lock also
    declines autopay and recurring payments. Lock only after the member agrees. Then offer a new card and give the
