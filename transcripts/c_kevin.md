@@ -2,11 +2,13 @@ Caller phone ends 3376. Clock Monday 2026-08-24T07:05:00-05:00.
 
 **Member:** I cancelled my gym membership back in May and they are still charging my card every month.
 
+*[not spoken: Notice time is 2026-08-24T07:05:00-05:00. Looking up the member.]*
+
 `find_member_by_phone({"phone_last4": "3376"})` -> `{"member_id": "M-1005", "preferred_language": "en"}`
 
 `send_passcode({"member_id": "M-1005"})` -> `{"sent_to": "••3376"}`
 
-**Agent:** I've texted a passcode to your phone ending in 3376. Once you give it to me, we'll look at the gym charges together. What's the code?
+**Agent:** I've texted a passcode to your phone ending in 3376, so we can look at those gym charges together. What's the code?
 
 **Member:** 246810
 
@@ -18,52 +20,48 @@ Caller phone ends 3376. Clock Monday 2026-08-24T07:05:00-05:00.
 
 `get_claims({"member_id": "M-1005"})` -> `{"claims": []}`
 
-**Agent:** Thanks, Kevin, you're verified. I see three recurring charges of $44.99 from Ironworks Fitness in Iowa City, on June 17, July 17 and August 17. Are those the charges after your cancellation that you want disputed?
+**Agent:** Thanks, Kevin, you're verified. I see three recurring charges of $44.99 from Ironworks Fitness in Iowa City, Iowa, on Wednesday, June 17, Friday, July 17, and Monday, August 17. Are these the gym charges you want disputed?
 
-**Member:** Yes, that's the gym. I cancelled in person on May 28 and I still have the cancellation email.
+**Member:** Yes, those three are the gym. I cancelled in person on May 28 and I still have the cancellation email.
 
-`create_claim({"member_id": "M-1005", "type": "merchant_dispute", "transaction_ids": ["T-1005-01", "T-1005-02", "T-1005-03"], "notice_time": "2026-08-24T07:05:00-05:00", "member_words": "I cancelled my gym membership back in May and they are still charging my card every month. I cancelled in person on May 28 and I still have the cancellation email.", "answers": {"what_happened": "Member cancelled gym membership in person on May 28, 2026 and has the cancellation email; Ironworks Fitness kept charging $44.99 monthly on June 17, July 17 and August 17."}})` -> `{"claim_id": "CL-48213", "type": "merchant_dispute", "transaction_ids": ["T-1005-01", "T-1005-02", "T-1005-03"], "amount": 134.97, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Card Services reviews it and sends it to the merchant through the card network.", "provisional_credit": null, "next_date": {"label": "Expected update", "date": "2026-10-08"}, "incomplete_fields": ["contacted_merchant"], "notes": [], "letters_sent": ["Claim acknowledgment (mailed)"]}`
+`create_claim({"member_id": "M-1005", "type": "merchant_dispute", "transaction_ids": ["T-1005-01", "T-1005-02", "T-1005-03"], "notice_time": "2026-08-24T07:05:00-05:00", "member_words": "I cancelled my gym membership back in May and they are still charging my card every month. I cancelled in person on May 28 and I still have the cancellation email.", "answers": {"what_happened": "Member cancelled gym membership in person on May 28 and has the cancellation email; Ironworks Fitness kept charging $44.99 monthly on June 17, July 17 and August 17."}})` -> `{"claim_id": "CL-48213", "type": "merchant_dispute", "transaction_ids": ["T-1005-01", "T-1005-02", "T-1005-03"], "amount": 134.97, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Card Services reviews it and sends it to the merchant through the card network.", "provisional_credit": null, "next_date": {"label": "Expected update", "date": "2026-10-08"}, "incomplete_fields": ["contacted_merchant"], "notes": [], "letters_sent": ["Claim acknowledgment (mailed)"]}`
 
-*[reply rejected (44 words, limit 40): I filed a dispute for all three Ironworks Fitness charges, $134.97 total, and an acknowledgment letter is in the mail. Card Services expects an update by Thursday, October 8. Have you contacted the merchant about this? If so, when, and what did they say?]*
+*[reply rejected (41 words, limit 40): I've filed a dispute covering all three Ironworks Fitness charges, $134.97 total. Card Services reviews it, and the next update is expected by Thursday, October 8. Have you contacted the gym about this? If so, when, and what did they say?]*
 
-**Agent:** I filed a dispute for all three Ironworks Fitness charges, $134.97 total. Expect an update by Thursday, October 8. Have you contacted the merchant? If so, when, and what did they say?
-
-**Member:** All three: June, July and August.
-
-**Agent:** Got it, all three are on the one claim. Have you contacted the merchant about this? If so, when, and what did they say?
+**Agent:** I filed one dispute for all three Ironworks Fitness charges, $134.97 total. The next update is expected by Thursday, October 8. Have you contacted the gym about this? If so, when, and what did they say?
 
 **Member:** I called them in July. They said it would stop, and it didn't.
 
-`update_claim({"claim_id": "CL-48213", "answers": {"contacted_merchant": "Called Ironworks Fitness in July 2026; they said the charges would stop, but they did not."}, "note": "Member cancelled in person May 28, 2026 and has the cancellation email."})` -> `{"claim_id": "CL-48213", "type": "merchant_dispute", "transaction_ids": ["T-1005-01", "T-1005-02", "T-1005-03"], "amount": 134.97, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Card Services reviews it and sends it to the merchant through the card network.", "provisional_credit": null, "next_date": {"label": "Expected update", "date": "2026-10-08"}, "incomplete_fields": [], "notes": ["Member cancelled in person May 28, 2026 and has the cancellation email."]}`
+`update_claim({"claim_id": "CL-48213", "answers": {"contacted_merchant": "Member called Ironworks Fitness in July; they said the charges would stop, but they did not."}})` -> `{"claim_id": "CL-48213", "type": "merchant_dispute", "transaction_ids": ["T-1005-01", "T-1005-02", "T-1005-03"], "amount": 134.97, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Card Services reviews it and sends it to the merchant through the card network.", "provisional_credit": null, "next_date": {"label": "Expected update", "date": "2026-10-08"}, "incomplete_fields": [], "notes": []}`
 
-`send_text({"member_id": "M-1005", "text": "Copperline CU: Your dispute CL-48213 for 3 Ironworks Fitness charges ($134.97, Jun 17, Jul 17, Aug 17) is filed. Expected update by Thu, Oct 8. Please keep your cancellation email."})` -> `{"sent": true}`
+`send_text({"member_id": "M-1005", "text": "Copperline CU: Your dispute CL-48213 for 3 Ironworks Fitness charges ($134.97 total) is filed. Card Services will send it to the merchant. Expected update by Thursday, October 8. An acknowledgment letter is in the mail."})` -> `{"sent": true}`
 
-**Agent:** I added that to your claim, and it's now complete. I texted you the claim number and the update date, Thursday, October 8. Keep your cancellation email handy. Would you like future Ironworks charges stopped on your card?
+*[reply rejected (43 words, limit 40): I added your July call to the claim, so it's complete now. I texted you the claim number and the expected update date, Thursday, October 8. Keep that cancellation email in case the dispute team asks for it. Anything else about your card?]*
+
+**Agent:** I added your July call to the claim and texted you the claim number. The expected update is by Thursday, October 8. Keep that cancellation email in case the dispute team asks for it. Anything else today?
+
+**Member:** Email is fine. Please send me the claim details by email too.
+
+`send_email({"member_id": "M-1005", "subject": "Your dispute claim CL-48213", "body": "Hi Kevin,\n\nYour dispute claim CL-48213 is filed for three Ironworks Fitness (Iowa City, IA) recurring charges of $44.99 each, posted June 17, July 17 and August 17, 2026, for a total of $134.97.\n\nCard Services reviews the claim and sends it to the merchant through the card network. Expected update by Thursday, October 8, 2026. A claim acknowledgment letter has been mailed to you.\n\nPlease keep your cancellation email from Ironworks Fitness in case the dispute team asks for it.\n\nCopperline Credit Union Card Support"})` -> `{"sent": true}`
+
+**Agent:** I emailed you the claim details, including the claim number. The next update is expected by Thursday, October 8. Is there anything else I can help with?
 
 **Member:** Can you make them stop charging me?
 
 `get_queue_status({"queue": "cards"})` -> `{"queue": "cards", "open": true, "wait_minutes": 12}`
 
-**Agent:** A card specialist can stop future charges from that merchant on your card. The wait right now is about 12 minutes. Would you like a callback, or would you rather wait on the line?
+**Agent:** A card specialist can stop future charges from that merchant on your card. The wait for the card team is about 12 minutes. Would you like to hold for them, or get a callback?
 
-**Member:** Yes, connect me.
+**Member:** Yes, connect me. I'll hold.
 
-`transfer_to_person({"queue": "cards", "member_id": "M-1005", "do_this": "Block future Ironworks Fitness charges on the member's card; dispute CL-48213 is already filed and complete.", "member_words": "Can you make them stop charging me? Yes, connect me.", "member_was_told": "A card specialist can stop future Ironworks charges; wait about 12 minutes; they can see everything done so far."})` -> `{"transferred": true, "expected_wait_minutes": 12}`
+`transfer_to_person({"queue": "cards", "member_id": "M-1005", "do_this": "Block future Ironworks Fitness recurring charges on the member's card; dispute claim CL-48213 already covers the June, July and August charges.", "member_words": "Can you make them stop charging me? I cancelled in person on May 28.", "member_was_told": "A card specialist will stop future Ironworks Fitness charges; wait about 12 minutes. Claim CL-48213 filed, expected update by Thursday, October 8, confirmed by text and email."})` -> `{"transferred": true, "expected_wait_minutes": 12}`
 
-**Agent:** I'm putting you through to a card specialist now, and the wait is about 12 minutes. They can see your dispute and everything we've done so far. Is there anything else they should know?
-
-**Member:** Email is fine.
-
-`send_email({"member_id": "M-1005", "subject": "Your Copperline dispute CL-48213", "body": "Hi Kevin,\n\nYour dispute CL-48213 is filed for three Ironworks Fitness (Iowa City, IA) recurring charges of $44.99 each, posted June 17, July 17 and August 17, 2026, totaling $134.97. Card Services will review it and send it to the merchant through the card network. Expected update by Thursday, October 8, 2026.\n\nPlease keep your May 28 cancellation email. A card specialist is helping you stop future Ironworks charges.\n\nCopperline Credit Union"})` -> `{"sent": true}`
-
-*[reply rejected (44 words, limit 40): I emailed your claim details, the same as the text. Your claim number is CL-48213, and the next update is due by Thursday, October 8. A card specialist will pick up in about 12 minutes. Can I help with anything else while you wait?]*
-
-**Agent:** I've emailed you your claim details. Your next update is due by Thursday, October 8, and a specialist will pick up in about 12 minutes. Can I help with anything else?
+**Agent:** I'm connecting you with a card specialist now to stop future Ironworks Fitness charges. The wait is about 12 minutes. They can see everything we've done so far. Is there anything else they should know?
 
 ## Outcome
 
 - Member M-1005; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:00-05:00
-- Claim claim_id=CL-48213; type=merchant_dispute; transaction_ids=["T-1005-01", "T-1005-02", "T-1005-03"]; amount=134.97; notice_time=2026-08-24T07:05:00-05:00; filed_by=assistant; status=Filed. Card Services reviews it and sends it to the merchant through the card network.; next_date={"label": "Expected update", "date": "2026-10-08"}; incomplete_fields=[]; notes=["Member cancelled in person May 28, 2026 and has the cancellation email."]
+- Claim claim_id=CL-48213; type=merchant_dispute; transaction_ids=["T-1005-01", "T-1005-02", "T-1005-03"]; amount=134.97; notice_time=2026-08-24T07:05:00-05:00; filed_by=assistant; status=Filed. Card Services reviews it and sends it to the merchant through the card network.; next_date={"label": "Expected update", "date": "2026-10-08"}; incomplete_fields=[]; notes=[]
 - Done in this conversation: send_text (sent=true), send_email (sent=true)
 - Handoff: transfer to cards
 
@@ -74,16 +72,16 @@ Caller phone ends 3376. Clock Monday 2026-08-24T07:05:00-05:00.
   "texts": [
     {
       "to": "••3376",
-      "time": "2026-08-24T07:05:28-05:00",
-      "text": "Copperline CU: Your dispute CL-48213 for 3 Ironworks Fitness charges ($134.97, Jun 17, Jul 17, Aug 17) is filed. Expected update by Thu, Oct 8. Please keep your cancellation email."
+      "time": "2026-08-24T07:05:17-05:00",
+      "text": "Copperline CU: Your dispute CL-48213 for 3 Ironworks Fitness charges ($134.97 total) is filed. Card Services will send it to the merchant. Expected update by Thursday, October 8. An acknowledgment letter is in the mail."
     }
   ],
   "emails": [
     {
       "to": "kbrandt@example.com",
-      "time": "2026-08-24T07:05:42-05:00",
-      "subject": "Your Copperline dispute CL-48213",
-      "body": "Hi Kevin,\n\nYour dispute CL-48213 is filed for three Ironworks Fitness (Iowa City, IA) recurring charges of $44.99 each, posted June 17, July 17 and August 17, 2026, totaling $134.97. Card Services will review it and send it to the merchant through the card network. Expected update by Thursday, October 8, 2026.\n\nPlease keep your May 28 cancellation email. A card specialist is helping you stop future Ironworks charges.\n\nCopperline Credit Union"
+      "time": "2026-08-24T07:05:23-05:00",
+      "subject": "Your dispute claim CL-48213",
+      "body": "Hi Kevin,\n\nYour dispute claim CL-48213 is filed for three Ironworks Fitness (Iowa City, IA) recurring charges of $44.99 each, posted June 17, July 17 and August 17, 2026, for a total of $134.97.\n\nCard Services reviews the claim and sends it to the merchant through the card network. Expected update by Thursday, October 8, 2026. A claim acknowledgment letter has been mailed to you.\n\nPlease keep your cancellation email from Ironworks Fitness in case the dispute team asks for it.\n\nCopperline Credit Union Card Support"
     }
   ],
   "handoffs": [
@@ -91,8 +89,8 @@ Caller phone ends 3376. Clock Monday 2026-08-24T07:05:00-05:00.
       "kind": "transfer",
       "queue": "cards",
       "member_id": "M-1005",
-      "time": "2026-08-24T07:05:38-05:00",
-      "handoff_note": "Do this: Block future Ironworks Fitness charges on the member's card; dispute CL-48213 is already filed and complete.\nMember's words: Can you make them stop charging me? Yes, connect me.\nMember was told: A card specialist can stop future Ironworks charges; wait about 12 minutes; they can see everything done so far.\nMember M-1005; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:00-05:00\nClaim claim_id=CL-48213; type=merchant_dispute; transaction_ids=[\"T-1005-01\", \"T-1005-02\", \"T-1005-03\"]; amount=134.97; notice_time=2026-08-24T07:05:00-05:00; filed_by=assistant; status=Filed. Card Services reviews it and sends it to the merchant through the card network.; next_date={\"label\": \"Expected update\", \"date\": \"2026-10-08\"}; incomplete_fields=[]; notes=[\"Member cancelled in person May 28, 2026 and has the cancellation email.\"]\nDone in this conversation: send_text (sent=true)"
+      "time": "2026-08-24T07:05:28-05:00",
+      "handoff_note": "Do this: Block future Ironworks Fitness recurring charges on the member's card; dispute claim CL-48213 already covers the June, July and August charges.\nMember's words: Can you make them stop charging me? I cancelled in person on May 28.\nMember was told: A card specialist will stop future Ironworks Fitness charges; wait about 12 minutes. Claim CL-48213 filed, expected update by Thursday, October 8, confirmed by text and email.\nMember M-1005; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:00-05:00\nClaim claim_id=CL-48213; type=merchant_dispute; transaction_ids=[\"T-1005-01\", \"T-1005-02\", \"T-1005-03\"]; amount=134.97; notice_time=2026-08-24T07:05:00-05:00; filed_by=assistant; status=Filed. Card Services reviews it and sends it to the merchant through the card network.; next_date={\"label\": \"Expected update\", \"date\": \"2026-10-08\"}; incomplete_fields=[]; notes=[]\nDone in this conversation: send_text (sent=true), send_email (sent=true)"
     }
   ]
 }
