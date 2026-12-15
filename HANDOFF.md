@@ -60,5 +60,22 @@ The fields are fixed in code (`agent/note.py`, `agent/tools.py`), not in `setup/
 
 - Run: `python chat.py --phone 4471`. Tests: `python -B -m unittest discover -s tests`.
 - The prompt is `system_prompt.py`. Policy and wording are `setup/copperline.json`. The checks are `agent/guards.py`.
-- Evals are in the `evals` branch. Read the failures in `evals/results/` before changing the prompt.
-- Open: the Spanish credit-due wording has not been run live. Rule 9 logging and the kill switch are described in the README and not built.
+- Evals are in `evals/` (run with `python evals/run.py --check` or `--live`). Read the failures in `evals/results/` before changing the prompt.
+- Open: rule 9 logging and the kill switch are described in the README and not built.
+
+## More assumptions
+
+Smaller choices, each from the build plan, the specs or a decision Gopu gave Claude.
+
+- **Notice time:** a member's first message counts as notice even before they verify. Nothing is filed until they do, because ClaimDesk needs a verified member.
+- **A caller on another phone** cannot be looked up, so cannot be verified or handed off with a member ID.
+- **Copperline** does not make members contact the merchant first, and does not accept an earlier notice time than the member's message (`contact_merchant_first` and `accept_earlier_notice` are both false).
+- **Spanish** goes to the `spanish` queue, and to `cards` when it is closed. Grace Holloway must confirm that the bilingual reps can do the person-only jobs.
+- **Approvers:** the voice block is approved by Grace Holloway, because the brief wants a credit union approver, not interface.ai. All Copperline wording and patterns are proposals.
+- **Kit tools with no behavior switch** are not offered (fail closed for rule 9), and startup names them. Identity, read and handoff tools can never be switched off.
+- **Unknown keys** in a setup are rejected, to catch typos when a second credit union is set up.
+- **The lock guard** checks that the member's words are in their last message, not what they mean. The prompt owns meaning.
+- **A retry never runs tools.** If the retry wants a tool, the member hears the fallback line.
+- **Withdrawing a claim** changes only its status in the mock. What happens to credit already posted is not covered or tested.
+- **The passcode** is stripped from the send_passcode result before the model sees it.
+- **The mock, data and starter** are the kit as provided, unchanged.
