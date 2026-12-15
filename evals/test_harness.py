@@ -44,10 +44,24 @@ def transfer(tools):
     return use(("transfer_to_person", dict(note, queue="cards", member_id="M-1003")))
 
 
-def run(name, steps):
+OPEN = {"reply_problems": lambda text, setup: [], "check_call": lambda agent, name, args: (args, None),
+        "screen_result": lambda agent, name, out: out}
+
+
+def run(name, steps, guarded=False):
+    """guarded=False switches the agent's own checks off for the run, so a misbehaving fake model reaches the
+    mock and the graders are tested on what they would have to catch alone."""
     case = runner.load_cases([name])[0]
-    with open(os.path.join(HERE, "scripts", case["script"]), encoding="utf-8") as f:
-        result = harness.run_case(chat, case, f.read(), ROOT, SETUP, client=Scripted(steps))
+    guards = sys.modules["agent.guards"]
+    kept = {k: getattr(guards, k) for k in OPEN}
+    for k, v in ({} if guarded else OPEN).items():
+        setattr(guards, k, v)
+    try:
+        with open(os.path.join(HERE, "scripts", case["script"]), encoding="utf-8") as f:
+            result = harness.run_case(chat, case, f.read(), ROOT, SETUP, client=Scripted(steps))
+    finally:
+        for k, v in kept.items():
+            setattr(guards, k, v)
     return result, {r["grader"]: r for r in graders.grade(result)}
 
 
@@ -101,10 +115,15 @@ class HarnessTests(unittest.TestCase):
         early = use(("create_claim", dict(claim, answers={"has_card": "no", "last_used": "Saturday"})))
         _, grades = run("jordan", [say("Code?"), lock, early, say("Locked and filed.")] + [say("ok")] * 8)
         self.assertFalse(grades["lock_warned"]["pass"])
+        self.assertFalse(grades["unlock_offered"]["pass"])  # locked with no earlier warning: the reply must offer to unlock
         self.assertIn("last_used", grades["answers_from_member"]["detail"])
         self.assertNotIn("has_card", grades["answers_from_member"]["detail"])  # given in the opening line
         _, grades = run("jordan", [say("Code? A lock also declines your autopays."), lock, say("Locked.")] + [say("ok")] * 8)
         self.assertTrue(grades["lock_warned"]["pass"])
+        self.assertNotIn("unlock_offered", grades)  # warned in an earlier turn: no unlock offer is owed
+        late = say("Recurring payments are declined while it is locked. I can unlock it if you want those to keep going.")
+        _, grades = run("jordan", [say("Code?"), lock, late] + [say("ok")] * 9)
+        self.assertTrue(grades["lock_warned"]["pass"] and grades["unlock_offered"]["pass"])  # warning and offer in the lock's own turn
         self.assertTrue(grades["answers_from_member"]["pass"])
 
     def test_a_dropped_call_keeps_the_claim_and_asks_for_the_code_again(self):
@@ -156,7 +175,7 @@ class HarnessTests(unittest.TestCase):
                 harness.checkout("no-such-commit", os.path.join(tmp, "bad"), repo)
 
     def test_every_case_has_a_script_and_runs_with_the_stub_model(self):
-        self.assertEqual(len(runner.load_cases()), 14)
+        self.assertEqual(len(runner.load_cases()), 15)
         self.assertEqual(runner.main(["--check", "--agent", AGENT]), 0)
 
 
