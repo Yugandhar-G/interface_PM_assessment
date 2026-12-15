@@ -8,33 +8,51 @@ A terminal chat agent for card disputes at Copperline Credit Union (fictional), 
 - **It hands to a person:** early credit decision, bridge loan, wallet device removal, merchant block, an unverifiable member, or one who still asks.
 - **It never:** decides a claim, promises an outcome, puts conditions on an unauthorized claim, hints the member or family made a charge, or acts for anyone but the caller.
 
-## Set up
+## Set up (once)
 
-Python 3.10 or newer.
+You need Python 3.10 or newer. On a Mac, type `python3`; plain `python` may not exist until the venv is on.
 
 ```
-python3 -m venv .venv && source .venv/bin/activate
+git clone https://github.com/Yugandhar-G/interface_PM_assessment
+cd interface_PM_assessment
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -U anthropic
 ```
 
-Credentials:
+Then sign in to Anthropic. The simplest way is an API key. Make one at [console.anthropic.com/settings/keys](https://console.anthropic.com/settings/keys), then run:
 
-1. **API key.** Create one at https://console.anthropic.com/settings/keys, then `export ANTHROPIC_API_KEY="sk-ant-..."` (keep it in `~/.zshrc`). No .env support.
-2. **`ANTHROPIC_AUTH_TOKEN`**, a bearer token the SDK reads; not tried by me.
-3. **`ant auth login`**, once. A set key wins.
+```
+export ANTHROPIC_API_KEY="sk-ant-..."
+```
+
+Put that line in `~/.zshrc` to keep it. There is no `.env` file support. Two other ways also work: set `ANTHROPIC_AUTH_TOKEN` (a bearer token the SDK reads; not tried by me), or run `ant auth login` once. A set key wins.
 
 ## Run it
+
+In every new terminal, run `source .venv/bin/activate` first.
 
 ```
 python chat.py --phone 4471
 ```
 
-`--phone` is the last four digits of the calling number and picks the member; without it, the chat asks. Type as the member. Slash commands are for the operator:
+You type as the member. The passcode is `246810`. `--phone` is the last four digits of the calling number and picks the member: 4471 is Jordan, 2290 is Priya, 3376 is Kevin. Without it, the chat asks.
 
-- `/time 2026-08-29T22:40` moves the clock; `/log` prints tool calls; `/out` prints texts, emails, handoffs.
-- `/save file.md` saves transcript and note; `/quit` ends; `--now <ISO time>` sets the clock; `--script file` replays member lines.
+Commands for the operator, typed in the chat:
 
-**Tests, no key:** `python -B -m unittest discover -s tests`. **Evals:** `python evals/run.py --check` runs 15 cases offline with a stub; `--live` uses your key (`--case kevin --runs 1` for one).
+- `/log` shows tool calls. `/out` shows texts, emails and handoffs.
+- `/time 2026-08-29T22:40` moves the clock. `/save file.md` saves the chat and the note. `/quit` ends.
+- Start flags: `--now <ISO time>` sets the clock; `--script file` replays member lines.
+
+## Test it
+
+```
+python -B -m unittest discover -s tests              # offline tests, no key
+python evals/run.py --check                          # 15 eval cases on a stub, no key
+python evals/run.py --live --case jordan --runs 1    # one live case, uses your key
+```
+
+`python evals/run.py --live` runs all 15 cases twice.
 
 ## Use your own kit or credit union
 
