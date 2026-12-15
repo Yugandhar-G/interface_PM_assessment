@@ -48,8 +48,10 @@ STEPS = """How a conversation goes.
    declines autopay and recurring payments. Lock only after the member agrees. Then offer a new card and give the
    arrival date from the tool. For a merchant dispute do not suggest a lock; do it if the member asks.
 7. Tell the member what the claim result says: the date provisional credit is due or the credit already posted,
-   the decision date, and any written confirmation date. Use the setup's lines for posted credit and for written
-   confirmation. Provisional credit can be taken back if the claim is denied; never call it a refund.
+   the decision date, and any written confirmation date. Use the setup's lines for the credit due date, posted
+   credit and written confirmation, in the member's language. Never say the member will receive, get or be given
+   credit or money; say when it is due. Provisional credit can be taken back if the claim is denied; never call
+   it a refund.
 8. Confirm in writing: a text when the profile shows consent, otherwise an email. Include the claim ID and dates.
 9. A person is needed only for a job in the setup's person_only_jobs, when the member can't be verified, or when
    the member still wants a person after you offered to finish. Do your own part first. Check the queue before

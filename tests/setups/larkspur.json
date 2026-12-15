@@ -65,6 +65,7 @@
     "fallback_line": {"en": "Sorry, I missed that. What do you need help with?"},
     "stuck_transfer": {"en": "I'm putting you through to a card specialist now."},
     "stuck_callback": {"en": "A card specialist will call you back when the team opens."},
+    "credit_due": {"en": "Provisional credit is due by <date>."},
     "credit_posted": {"en": "<amount> is in your account as provisional credit while we look into it."},
     "written_confirmation": {"en": "Please confirm the claim in writing by <date>. A form is on its way."},
     "pending_hold": {"en": "That is a pending hold, not a charge yet. It should drop off soon."},
