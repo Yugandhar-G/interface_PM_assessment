@@ -1,0 +1,18 @@
+{
+  "identity": {
+    "name": "Copperline Credit Union",
+    "languages": ["en", "es"],
+    "approved_by": "Operations"
+  },
+  "voice": {
+    "max_words_per_turn": 40,
+    "approved_by": "interface.ai default"
+  },
+  "wording": {
+    "fallback_line": {
+      "en": "That didn't go through on my side. Could you say that again?",
+      "es": "Eso no se completó de mi lado. ¿Puede repetirlo, por favor?"
+    },
+    "approved_by": "Compliance"
+  }
+}
