@@ -101,6 +101,11 @@ class ReshapeTest(unittest.TestCase):  # piece 2 AC 25
             if tool["name"] in ("lock_card",) + HANDOFFS:
                 self.assertTrue(tools[tool["name"]]["description"].startswith(tool["description"]), tool["name"])
 
+    def test_handoff_texts_do_not_point_at_a_hidden_field(self):  # round 1 item 8 (ux N1, N2)
+        self.assertTrue(TOOL_FIELDS["note"].startswith("No handoff_note field here"))
+        self.assertTrue(TOOL_FIELDS["do_this"].startswith("One line that starts with a verb"))
+        self.assertIn("charge or claim", TOOL_FIELDS["do_this"])
+
     def test_added_field_text_lives_in_system_prompt(self):
         with open(os.path.join(ROOT, "system_prompt.py"), encoding="utf-8") as f:
             self.assertIn("member_was_told", f.read())

@@ -201,6 +201,54 @@ class TurnControlTest(unittest.TestCase):
         assert_valid_history(self, agent.messages)
 
 
+class UnexpectedFailureTest(unittest.TestCase):  # round 1 item 3 (ux N11, code N5)
+    def test_malformed_tool_arguments_become_a_tool_error(self):
+        agent, systems, client = make_agent([tool_reply([("lock_card", "member M-1001")]), text_reply("ok")])
+        self.assertEqual(agent.turn("lock it"), "ok")
+        result = results_in(client.requests[1][2][-1])[0]
+        self.assertTrue(result["is_error"])
+        self.assertTrue(result["parsed"]["error"].startswith("lock_card failed: "))
+        self.assertEqual(systems.audit_log, [])
+        assert_valid_history(self, agent.messages)
+
+    def test_failure_before_any_tool_rolls_the_turn_back(self):
+        agent, _, client = make_agent([text_reply("one"), lambda *a: None, text_reply("three")])
+        agent.turn("first")
+        before = copy.deepcopy(agent.messages)
+        with self.assertRaises(AttributeError) as ctx:
+            agent.turn("second")
+        self.assertEqual(agent.recover(ctx.exception), FALLBACK["en"])
+        self.assertEqual(agent.messages, before)
+        self.assertEqual(agent.transcript[-2:], ["*[turn failed: AttributeError]*", f"**Agent:** {FALLBACK['en']}"])
+        agent.turn("third")
+        assert_valid_history(self, agent.messages)
+
+    def test_failure_after_a_tool_ran_keeps_its_result(self):
+        agent, systems, client = make_agent([tool_reply(VERIFY_AND_LOCK), lambda *a: None, text_reply("next")])
+        with self.assertRaises(AttributeError) as ctx:
+            agent.turn("lock my card")
+        agent.recover(ctx.exception)
+        self.assertEqual(agent.messages[-1], {"role": "assistant", "content": [{"type": "text", "text": FALLBACK["en"]}]})
+        assert_valid_history(self, agent.messages)
+        agent.turn("thanks")
+        self.assertIn('"status": "locked"', results_in(client.requests[2][2][2])[3]["content"])  # the lock result is kept
+        assert_valid_history(self, agent.messages)
+
+    def test_failure_in_the_middle_of_a_tool_round_drops_the_unanswered_call(self):
+        agent, systems, client = make_agent([tool_reply([("find_member_by_phone", {"phone_last4": "4471"})]),
+                                             text_reply("next")])
+        def boom(name, args):
+            raise RuntimeError("bug")
+        agent.dispatch = boom
+        with self.assertRaises(RuntimeError) as ctx:
+            agent.turn("hi")
+        agent.recover(ctx.exception)
+        self.assertEqual(agent.messages, [])
+        del agent.dispatch
+        agent.turn("again")
+        assert_valid_history(self, agent.messages)
+
+
 class LanguageTest(unittest.TestCase):
     find_es = staticmethod(lambda: tool_reply([("find_member_by_phone", {"phone_last4": "6032"})]))
 

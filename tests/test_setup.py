@@ -1,6 +1,7 @@
 """The full credit union setup (piece 2, R-B), its validation at startup (R-D) and its rendering into the prompt (R-E)."""
 import copy
 import importlib.util
+import json
 import os
 import re
 import sys
@@ -166,6 +167,30 @@ class ValidationTest(unittest.TestCase):
         self.check_rejected(lambda s: s["identity"]["approved_by"].append(""), "identity.approved_by[1]")
         load_changed(lambda s: s["wording"].update(never_say=[]))
         load_changed(lambda s: s["routing"].update(closed_queue_fallback={}))
+
+    def test_word_limit_follows_the_setup(self):  # round 1 item 10 (code N2): Larkspur's limit is 30
+        with open(LARKSPUR, encoding="utf-8") as f:
+            larkspur = json.load(f)
+        with tempfile.TemporaryDirectory() as tmp:
+            larkspur["identity"]["greeting"]["en"] = " ".join(["word"] * 30)
+            load_setup(write_json(tmp, "ok.json", larkspur), TOOLS)
+            larkspur["identity"]["greeting"]["en"] = " ".join(["word"] * 31)
+            with self.assertRaises(SetupError) as ctx:
+                load_setup(write_json(tmp, "long.json", larkspur), TOOLS)
+        self.assertIn("identity.greeting.en is over 30 words", str(ctx.exception))
+
+    def test_closed_queue_fallback_values_are_kit_queues(self):  # round 1 item 10 (code N3)
+        self.check_rejected(lambda s: s["routing"]["closed_queue_fallback"].update(es="billing"),
+                            "routing.closed_queue_fallback.es")
+
+    def test_messages_name_the_setup_file(self):  # round 1 item 6 (ux N5)
+        setup = copy.deepcopy(SETUP)
+        setup["behaviours"] = setup.pop("behaviors")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = write_json(tmp, "named.json", setup)
+            with self.assertRaises(SetupError) as ctx:
+                load_setup(path, TOOLS)
+        self.assertEqual(str(ctx.exception), f"setup {path}: behaviours is not a known key")
 
     def test_bad_regular_expression(self):  # piece 2 AC 21
         with self.assertRaises(SetupError) as ctx:

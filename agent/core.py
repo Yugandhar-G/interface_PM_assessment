@@ -17,14 +17,14 @@ class DisputesAgent:
         self.system = build_system_prompt(setup)
         self.messages, self.turn_stamps, self.last_member_message, self.model_error = [], [], None, None
         self.language = setup["identity"]["languages"][0]
-        self.transcript = [f"Caller phone ends {phone}. Clock {stamp(systems.now)}.", ""]
+        self.transcript = [f"Caller phone ends {phone}. Clock {stamp(systems.now)}."]
 
     def turn(self, text):  # one member turn; returns the one reply the member hears
-        now = stamp(self.systems.now)
+        self.turn_start = turn_start = len(self.messages)  # recover() rolls back to here
+        now, rounds = stamp(self.systems.now), 0
         self.turn_stamps.append(now)
         self.last_member_message, self.model_error = text, None  # model_error: a failed call's class, for the operator
         self.transcript.append(f"**Member:** {text}")
-        turn_start, rounds = len(self.messages), 0
         self.messages.append({"role": "user", "content": context_line(self.phone, now) + "\n" + text})
         while True:
             try:
@@ -53,11 +53,9 @@ class DisputesAgent:
         offered = next((t for t in self.tools if t["name"] == name), None)
         if offered is None:
             return {"error": f"tool {name} is not available"}
-        sent, error = to_mock(name, args, offered)  # piece 3 guards go before this, on the model's own arguments
-        if error:
-            return error
-        try:
-            return self.systems.call(name, sent)
+        try:  # any failure, even on malformed model arguments, is a tool error, so every tool call gets its result
+            sent, error = to_mock(name, args, offered)  # piece 3 guards go before this, on the model's own arguments
+            return error or self.systems.call(name, sent)
         except Exception as e:
             return {"error": f"{name} failed: {e}"}
 
@@ -65,6 +63,12 @@ class DisputesAgent:
         out = json.dumps({"texts": self.systems.texts, "emails": self.systems.emails, "handoffs": self.systems.handoffs}, indent=2, ensure_ascii=False)
         with open(path, "w", encoding="utf-8") as f:
             f.write("\n\n".join(self.transcript) + "\n\n## Texts, emails and handoffs\n\n```json\n" + out + "\n```\n")
+
+    def recover(self, error):  # after an exception inside turn(): drop an unanswered tool call, speak the fallback
+        self.transcript.append(f"*[turn failed: {type(error).__name__}]*")
+        if self.messages[self.turn_start:] and self.messages[-1]["role"] == "assistant":
+            self.messages.pop()
+        return self._fallback(None if len(self.messages) > self.turn_start + 1 else self.turn_start)
 
     def _run_tools(self, reply):
         self.messages.append({"role": "assistant", "content": reply.content})

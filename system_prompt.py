@@ -11,10 +11,11 @@ These rules hold for every credit union:
 
 TOOL_FIELDS = {  # descriptions of the tool fields that agent/tools.py adds to the kit's definitions
     "member_said": "The member's own words from their last message asking for or agreeing to the lock, copied exactly.",
-    "do_this": "One line: the single task for the person who picks up.",
+    "do_this": "One line that starts with a verb: the single task for the person, naming the charge or claim. "
+               "Example: Ask for an early provisional credit decision on the open claim.",
     "member_words": "What the member needs, in the member's own words.",
     "member_was_told": "What you told the member happens next.",
-    "note": "The note the person sees is built from do_this, member_words and member_was_told."}
+    "note": "No handoff_note field here: the person sees a note built from do_this, member_words and member_was_told."}
 
 def build_system_prompt(setup):
     return "\n".join([

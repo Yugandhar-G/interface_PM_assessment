@@ -89,8 +89,8 @@
         "id": "bridge_loan",
         "when": "The member needs money now while a claim is open.",
         "member_line": {
-          "en": "A card specialist can also start a short-term bridge loan application, up to $500. It includes a credit check, and funds arrive the same day if approved.",
-          "es": "Un especialista de tarjetas también puede iniciar una solicitud de préstamo puente a corto plazo, de hasta $500. Incluye una revisión de crédito y, si se aprueba, el dinero llega el mismo día."
+          "en": "A card specialist can start a short-term bridge loan application, up to $500. It includes a credit check, and funds arrive the same day if approved.",
+          "es": "Un especialista de tarjetas puede iniciar una solicitud de préstamo puente a corto plazo, de hasta $500. Incluye una revisión de crédito y, si se aprueba, el dinero llega el mismo día."
         }
       },
       {
@@ -129,11 +129,11 @@
     },
     "written_confirmation": {
       "en": "Please confirm this claim in writing by <date>. A form is coming by mail. Without it, we still investigate, but provisional credit may not be given.",
-      "es": "Por favor confirme este reclamo por escrito a más tardar el <date>. Le llega un formulario por correo. Sin él, igual investigamos, pero quizás no se dé crédito provisional."
+      "es": "Por favor confirme este reclamo por escrito a más tardar el <date>. Le llegará un formulario por correo. Sin él, igual lo investigamos, pero es posible que no reciba crédito provisional."
     },
     "pending_hold": {
       "en": "That one is a pending hold, not a posted charge. Holds like this usually drop off on their own in 1 to 3 days. If it posts instead, tell us and we'll file a claim.",
-      "es": "Eso es una retención pendiente, todavía no es un cargo. Suele desaparecer sola en 1 a 3 días. Si se convierte en cargo, avísenos y presentamos el reclamo."
+      "es": "Eso es una retención pendiente, todavía no es un cargo. Suele desaparecer sola entre 1 y 3 días. Si se convierte en cargo, avísenos y presentamos el reclamo."
     },
     "never_say": [
       {"pattern": "\\byou (must have |probably )?(made|authorized|did|approved) (this|that|these|those|the) (purchase|charge|transaction)",

@@ -84,6 +84,11 @@ class ChatCommandsTest(unittest.TestCase):
         self.assertTrue(messages[0]["content"].endswith("hello"))
         errors = [l for l in err.splitlines() if l.startswith("error:")]
         self.assertEqual(len(errors), 6, err)
+        self.assertEqual(errors[:4], [  # round 1 item 7: what was wrong and the expected form, no Python error text
+            "error: /time needs an ISO time like YYYY-MM-DDTHH:MM, not tomorrow",
+            "error: /time needs an ISO time like YYYY-MM-DDTHH:MM",
+            "error: /save needs a file name it can write, like run1.md",
+            f"error: /save needs a file name it can write, like run1.md, not {tmp}/no_such_dir/x.md"])
         for line, typed in zip(errors[4:], ("/foo", "/help")):
             self.assertTrue(line.startswith("error: unknown command"), line)
             self.assertIn(typed, line)
@@ -107,6 +112,32 @@ class ChatCommandsTest(unittest.TestCase):
         self.assertLess(first_agent, clock[0])
         self.assertLess(clock[0], saved.index("**Member:** again"))
         self.assertTrue(saved[clock[0]].endswith("]*"))
+        self.assertEqual(saved[1], "")  # round 1, ux N10: one blank line after the header, not three
+        self.assertTrue(saved[2].startswith("**Member:**"))
+
+    def test_out_of_range_time_keeps_the_session(self):  # round 1 item 4 (code N1)
+        client = ScriptedClient([text_reply("ok")])
+        code, out, err = run_chat(["/time 0001-01-01T00:00:00+05:00", "hello"], client)
+        self.assertEqual(code, 0, err)
+        self.assertEqual(err.splitlines(), ["error: /time needs an ISO time like YYYY-MM-DDTHH:MM, "
+                                            "not 0001-01-01T00:00:00+05:00"])
+        self.assertIn("agent> ok", out)
+
+    def test_unexpected_failure_inside_a_turn_keeps_the_session(self):  # round 1 item 3b (ux N11, code N5)
+        broken = lambda system, tools, messages: None  # noqa: E731  (a reply with no fields: turn() raises)
+        client = ScriptedClient([broken, text_reply("back")])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "t.md")
+            code, out, err = run_chat(["first", "second", f"/save {path}"], client)
+            with open(path, encoding="utf-8") as f:
+                saved = f.read()
+        self.assertEqual(code, 0, err)
+        self.assertEqual(err.splitlines(), ["error: turn failed: AttributeError"])
+        self.assertEqual([l for l in out.splitlines() if l.startswith("agent>")],
+                         [f"agent> {FALLBACK['en']}", "agent> back"])
+        self.assertEqual(len(client.requests[1][2]), 1)  # the failed turn was rolled back
+        self.assertIn("*[turn failed: AttributeError]*", saved)
+        self.assertIn("**Member:** second", saved)
 
 
 class ChatStartupTest(unittest.TestCase):
@@ -140,10 +171,20 @@ class ChatStartupTest(unittest.TestCase):
         del setup["wording"]["fallback_line"]["es"]
         client = ScriptedClient([])
         with tempfile.TemporaryDirectory() as tmp:
-            code, _, err = run_chat(["hello"], client, ["--setup", write_json(tmp, "setup.json", setup)])
+            path = write_json(tmp, "setup.json", setup)
+            code, _, err = run_chat(["hello"], client, ["--setup", path])
         self.assertNotEqual(code, 0)
-        self.assertEqual(err.strip(), "setup wording.fallback_line.es is missing")
+        self.assertEqual(err.strip(), f"error: setup {path}: wording.fallback_line.es is missing")  # round 1 N5
         self.assertEqual(client.requests, [])
+
+    def test_out_of_range_pattern_stops_startup(self):  # round 1 item 4 (code N1)
+        setup = copy.deepcopy(SETUP)
+        setup["wording"]["never_say"][0]["pattern"] = "a{4294967296}"
+        with tempfile.TemporaryDirectory() as tmp:
+            code, _, err = run_chat(["hello"], ScriptedClient([]), ["--setup", write_json(tmp, "setup.json", setup)])
+        self.assertNotEqual(code, 0)
+        self.assertEqual(len(err.strip().splitlines()), 1)
+        self.assertIn("wording.never_say[0].pattern is not a valid regular expression", err)
 
     def test_bad_regular_expression_stops_startup(self):  # piece 2 AC 21 (chat part)
         setup = copy.deepcopy(SETUP)
@@ -163,24 +204,68 @@ class ChatStartupTest(unittest.TestCase):
         self.assertIn("tomorrow", err)
         self.assertEqual(len(err.strip().splitlines()), 1)
         self.assertEqual(client.requests, [])
+        code, _, err = run_chat(["hello"], client, ["--now", "0001-01-01T00:00:00+05:00"])  # round 1 item 4
+        self.assertNotEqual(code, 0)
+        self.assertTrue(err.startswith("error: --now 0001-01-01T00:00:00+05:00 is not an ISO time"), err)
+        self.assertEqual(client.requests, [])
 
-    def test_broken_kit_data_is_not_reported_as_a_bad_now(self):  # piece 2 AC 9
+    def test_broken_kit_data_names_the_data_file(self):  # piece 2 AC 9, round 1 item 2 (ux B2)
         with tempfile.TemporaryDirectory() as tmp:
             with open(os.path.join(copy_kit(tmp), "data", "claims.json"), "w", encoding="utf-8") as f:
                 f.write("{ not json")
             code, _, err = run_chat(["hello"], ScriptedClient([]), ["--kit", tmp, "--now", "2026-08-24T07:05:00-05:00"])
         self.assertNotEqual(code, 0)
         self.assertNotIn("--now", err)
-        self.assertIn(os.path.join(tmp, "mock", "systems.py"), err)
+        self.assertNotIn("systems.py", err)
+        self.assertEqual(len(err.strip().splitlines()), 1)
+        self.assertTrue(err.startswith(f"error: cannot read the kit's {os.path.join(tmp, 'data', 'claims.json')}: "), err)
 
-    def test_ctrl_d_ends_the_chat(self):  # piece 2 AC 10
-        for argv in (["--phone", "4471"], []):
+    def test_missing_kit_data_file_names_the_data_folder(self):  # round 1 item 2 (ux B2)
+        with tempfile.TemporaryDirectory() as tmp:
+            os.remove(os.path.join(copy_kit(tmp), "data", "queues.json"))
+            code, _, err = run_chat(["hello"], ScriptedClient([]), ["--kit", tmp])
+        self.assertNotEqual(code, 0)
+        self.assertEqual(len(err.strip().splitlines()), 1)
+        self.assertIn(f"data in {os.path.join(tmp, 'data')}", err)
+        self.assertIn(os.path.join(tmp, "data", "queues.json"), err)
+
+    def test_broken_kit_tools_file_is_one_error_line(self):  # round 1 item 1 (ux B1)
+        with tempfile.TemporaryDirectory() as tmp:
+            tools_path = os.path.join(copy_kit(tmp), "mock", "tools.json")
+            with open(tools_path, encoding="utf-8") as f:
+                text = f.read()
+            with open(tools_path, "w", encoding="utf-8") as f:
+                f.write(text.replace("[", "[,", 1))
+            client = ScriptedClient([])
+            code, _, err = run_chat(["hello"], client, ["--kit", tmp])
+        self.assertNotEqual(code, 0)
+        self.assertEqual(len(err.strip().splitlines()), 1)
+        self.assertTrue(err.startswith(f"error: cannot read the kit's {tools_path}: "), err)
+        self.assertEqual(client.requests, [])
+
+    def test_missing_script_file_is_one_error_line(self):  # round 1 item 5 (ux N7)
+        client = ScriptedClient([])
+        with tempfile.TemporaryDirectory() as tmp:
+            missing = os.path.join(tmp, "nope.txt")
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch("builtins.input", side_effect=AssertionError("asked for input")), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = chat.main(["--script", missing], client=client)
+        self.assertEqual(code, 1)
+        self.assertEqual(len(err.getvalue().strip().splitlines()), 1)
+        self.assertTrue(err.getvalue().startswith("error: cannot read --script"), err.getvalue())
+        self.assertIn(missing, err.getvalue())
+        self.assertEqual(client.requests, [])
+
+    def test_ctrl_d_and_ctrl_c_end_the_chat(self):  # piece 2 AC 10, round 1 item 5 (ux N8)
+        for argv, key in ((["--phone", "4471"], EOFError), ([], EOFError), (["--phone", "4471"], KeyboardInterrupt),
+                          ([], KeyboardInterrupt)):
             client = ScriptedClient([])
             out, err = io.StringIO(), io.StringIO()
-            with mock.patch("builtins.input", side_effect=EOFError), contextlib.redirect_stdout(out), \
+            with mock.patch("builtins.input", side_effect=key), contextlib.redirect_stdout(out), \
                     contextlib.redirect_stderr(err):
                 code = chat.main(argv, client=client)
-            self.assertEqual(code, 0, argv)
+            self.assertEqual(code, 0, (argv, key))
             self.assertEqual(client.requests, [])
             self.assertEqual(err.getvalue(), "")
 
@@ -197,6 +282,7 @@ class ChatStartupTest(unittest.TestCase):
             self.assertNotEqual(code, 0)
             self.assertIn(path, err)
             self.assertNotIn("anthropic", err)
+            self.assertTrue(err.startswith("error: "), err)  # round 1 N5
             self.assertEqual(client.requests, [])
             if first_line.startswith("import"):
                 self.assertIn("no_such_module_for_test", err)

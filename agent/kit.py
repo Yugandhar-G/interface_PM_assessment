@@ -11,9 +11,18 @@ def _kit_path(kit_dir, *parts):
         raise KitError(f"kit file not found: {path}")
     return path
 
+def _read_json(path, error, what):  # a JSON file, or `error` naming the file
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError) as e:
+        raise error(f"cannot read {what} {path}: {e}") from e
+
 def load_systems(kit_dir, now=None):
     # By file path under a private name: this kit's copy wins over any importable `mock`. No bytecode in the kit.
     path, data_dir = _kit_path(kit_dir, "mock", "systems.py"), _kit_path(kit_dir, "data")
+    for name in sorted(n for n in os.listdir(data_dir) if n.endswith(".json")):  # a broken data file is named
+        _read_json(os.path.join(data_dir, name), KitError, "the kit's")
     spec = importlib.util.spec_from_file_location("_kit_systems", path)
     module, saved = importlib.util.module_from_spec(spec), sys.dont_write_bytecode
     sys.dont_write_bytecode = True
@@ -21,25 +30,19 @@ def load_systems(kit_dir, now=None):
         spec.loader.exec_module(module)
         return module.Systems(data_dir=data_dir) if now is None else module.Systems(data_dir=data_dir, now=now)
     except Exception as e:  # an import error inside the kit is the kit's problem, not a missing SDK
-        raise KitError(f"cannot load the kit's {path}: {type(e).__name__}: {e}") from e
+        raise KitError(f"cannot load the kit ({path}, data in {data_dir}): {type(e).__name__}: {e}") from e
     finally:
         sys.dont_write_bytecode = saved
 
 def load_tools(kit_dir):
-    with open(_kit_path(kit_dir, "mock", "tools.json"), encoding="utf-8") as f:
-        return json.load(f)
+    return _read_json(_kit_path(kit_dir, "mock", "tools.json"), KitError, "the kit's")
 
-def _check(ok, path, problem):
-    if not ok:
-        raise SetupError(f"setup {path} {problem}")
-
-def load_setup(path, kit_tools):  # the only setup reader; a SetupError names the dotted key, list indexes as [i]
-    try:
-        with open(path, encoding="utf-8") as f:
-            setup = json.load(f)
-    except (OSError, ValueError) as e:
-        raise SetupError(f"cannot read setup {path}: {e}")
+def load_setup(path, kit_tools):  # the only setup reader
+    setup, file = _read_json(path, SetupError, "setup"), path
     queues, langs, words = kit_prop(kit_tools, "transfer_to_person", "queue").get("enum"), None, None
+    def _check(ok, path, problem):  # every message names the setup file and the dotted key, list indexes as [i]
+        if not ok:
+            raise SetupError(f"setup {file}: {path} {problem}")
     def check(value, shape, path=""):  # shape: {key: shape} with "?" = fewest keys of a subset, [shape, fewest], kind
         at = lambda key: f"{path}.{key}".lstrip(".")
         if isinstance(shape, dict):
@@ -70,8 +73,8 @@ def load_setup(path, kit_tools):  # the only setup reader; a SetupError names th
             if shape == "regex":
                 try:
                     re.compile(value, re.IGNORECASE)
-                except re.error as e:
-                    raise SetupError(f"setup {path} is not a valid regular expression: {value} ({e})")
+                except (re.error, OverflowError, RecursionError) as e:
+                    raise SetupError(f"setup {file}: {path} is not a valid regular expression: {value} ({e})")
     check(setup, dict.fromkeys(["identity", "voice", "behaviors", "checklist", "merchant_dispute", "person_only_jobs",
                                 "routing", "wording"], "object"))
     langs, words = setup["identity"].get("languages"), setup["voice"].get("max_words_per_turn")
