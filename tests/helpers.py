@@ -35,6 +35,10 @@ def assert_valid_history(test, messages):
     for i, m in enumerate(messages):
         test.assertEqual(m["role"], "user" if i % 2 == 0 else "assistant", f"message {i} role")
         test.assertTrue(m["content"], f"message {i} is empty")
+        if m["role"] == "assistant" and not isinstance(m["content"], str):
+            for b in m["content"]:
+                if block(b, "type") == "text":
+                    test.assertTrue(block(b, "text").strip(), f"message {i} has an empty text block")
     test.assertEqual(messages[-1]["role"], "assistant")
     for i, m in enumerate(messages):
         if m["role"] != "assistant" or isinstance(m["content"], str):

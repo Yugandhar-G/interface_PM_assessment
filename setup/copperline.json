@@ -10,8 +10,8 @@
   },
   "wording": {
     "fallback_line": {
-      "en": "That didn't go through on my side. Could you say that again?",
-      "es": "Eso no se completó de mi lado. ¿Puede repetirlo, por favor?"
+      "en": "Sorry, could you tell me once more what you need?",
+      "es": "Disculpe, ¿me puede decir otra vez qué necesita?"
     },
     "approved_by": "Compliance"
   }

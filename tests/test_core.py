@@ -5,6 +5,7 @@ import unittest
 from datetime import datetime
 
 from helpers import SETUP, TOOLS, assert_valid_history, make_agent, results_in
+from agent.client import make_reply
 from agent.core import MAX_TOOL_ROUNDS
 from fakes import raises, refusal_reply, text_reply, tool_reply
 from system_prompt import build_system_prompt
@@ -115,6 +116,15 @@ class ToolRoundTest(unittest.TestCase):
         agent, _, _ = make_agent([text_reply("")])
         self.assertEqual(agent.turn("hi"), FALLBACK["en"])
         assert_valid_history(self, agent.messages)
+
+    def test_empty_final_reply_is_stored_as_the_spoken_line(self):  # review N1
+        for content in ([], [{"type": "text", "text": "   "}]):
+            agent, _, client = make_agent([make_reply("end_turn", content), text_reply("next")])
+            self.assertEqual(agent.turn("hi"), FALLBACK["en"])
+            self.assertEqual(agent.messages[-1], {"role": "assistant", "content": [{"type": "text", "text": FALLBACK["en"]}]})
+            agent.turn("again")
+            assert_valid_history(self, client.requests[1][2] + [{"role": "assistant", "content": "x"}])
+            assert_valid_history(self, agent.messages)
 
 
 class TurnControlTest(unittest.TestCase):
