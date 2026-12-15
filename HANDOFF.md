@@ -34,11 +34,11 @@ After two "say that again" replies in a row, code makes the handoff itself. The 
 From `transcripts/a_jordan.md` (Jordan Ellis asks for the money sooner):
 
 ```
-Do this: Request an early provisional credit decision on claim CL-48213 ($862.40) and start a bridge loan application up to $500.
-Member's words: My rent is due on the first. Is there any way to get the money sooner? Yes, connect me now. I'll wait on the line.
-Member was told: A card specialist can ask for an early provisional credit decision, usually answered within a business day, or start a bridge loan up to $500 with a credit check and same-day funds if approved. Wait is about 12 minutes.
-Member M-1001; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:00-05:00
-Claim claim_id=CL-48213; type=unauthorized; transaction_ids=["T-1001-03", "T-1001-04"]; amount=862.4; notice_time=2026-08-24T07:05:00-05:00; filed_by=assistant; status=Filed. Under investigation by Card Services.; provisional_credit_due=2026-09-08; decision_due=2026-11-22; incomplete_fields=[]; notes=[]
+Do this: Ask for an early provisional credit decision on claim CL-48213 and start a bridge loan application up to $500.
+Member's words: My rent is due on the first. Is there any way to get the money sooner?
+Member was told: A card specialist can ask for an early provisional credit decision on the claim or start a bridge loan up to $500 with a credit check; wait about 12 minutes.
+Member M-1001; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:01-05:00
+Claim claim_id=CL-48213; type=unauthorized; transaction_ids=["T-1001-03", "T-1001-04"]; amount=862.4; notice_time=2026-08-24T07:05:01-05:00; filed_by=assistant; status=Filed. Under investigation by Card Services.; provisional_credit_due=2026-09-08; decision_due=2026-11-22; incomplete_fields=[]; notes=[]
 Done in this conversation: lock_card (card_last4=3318; status=locked), reissue_card (old_card_last4=3318; old_card_status=closed; new_card_last4=3226; arrives_by=2026-09-02), send_text (sent=true)
 ```
 
@@ -54,7 +54,7 @@ The person can start both jobs, knows the claim is complete, and knows the card 
 
 ## Who approves it
 
-The fields are fixed in code (`agent/note.py`, `agent/tools.py`), not in `setup/copperline.json`. [Gopu: confirm Tasha Greene as approver; her team reads the note.]
+The fields are fixed in code (`agent/note.py`, `agent/tools.py`), not in `setup/copperline.json`. Proposed approver: Tasha Greene, disputes supervisor, because her team reads the note.
 
 ## For the team taking over
 

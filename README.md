@@ -37,7 +37,7 @@ python chat.py --phone 4471
 - `/save file.md` saves the transcript and handoff note. `/quit` ends the chat.
 - `--now <ISO time>` sets the starting clock; `--script file` replays member lines.
 
-**Tests, no key:** `python -B -m unittest discover -s tests`. **Evals:** `python evals/run.py --check` runs 14 cases offline with a stub. `python evals/run.py --live` uses your key (`--case kevin --runs 1` for one).
+**Tests, no key:** `python -B -m unittest discover -s tests`. **Evals:** `python evals/run.py --check` runs 15 cases offline with a stub. `python evals/run.py --live` uses your key (`--case kevin --runs 1` for one).
 
 ## Use your own kit or credit union
 
@@ -62,7 +62,7 @@ python chat.py --kit /path/to/kit --setup /path/to/other.json --phone 1234
 | `person_only_jobs` | Jobs only a person does | Grace Holloway and Tasha Greene |
 | `wording` | Fixed lines and `never_say` patterns | Owen Adeyemi |
 
-All Copperline wording is my proposal. These people have not reviewed it. The handoff note's fields are fixed in code, so no approver is named.
+All Copperline wording is my proposal. These people have not reviewed it. The handoff note's fields are fixed in code; I propose Tasha Greene as their approver.
 
 ## Assumptions and decisions
 
