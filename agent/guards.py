@@ -11,8 +11,15 @@ def reply_problems(text, setup):  # reasons a final reply may not be spoken; [] 
     return out + [f"never_say: {e['why']}" for e in setup["wording"].get("never_say", [])
                   if re.search(e["pattern"], text, re.IGNORECASE)]
 
-def trim(text, limit):  # leading whole sentences that fit the word limit; a closing question is always kept
+def trim(text, limit):  # drop the one shortest middle sentence that makes it fit, else keep leading sentences; a closing question always stays
     sentences = re.split(r"(?<=[.?!])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])", text.strip())
+    if len(text.split()) <= limit:
+        return text.strip()
+    middle = range(1, len(sentences) - sentences[-1].endswith("?"))  # never the first sentence (what was done) or the question
+    for i in sorted(middle, key=lambda i: len(sentences[i].split())):
+        rest = sentences[:i] + sentences[i + 1:]
+        if len(" ".join(rest).split()) <= limit:
+            return " ".join(rest)
     question = [sentences.pop()] if sentences[-1].endswith("?") else []
     kept = []
     for sentence in sentences:

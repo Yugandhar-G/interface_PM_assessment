@@ -1,0 +1,17 @@
+# A member who asks for the lock before the agent has said what a lock does to recurring payments.
+# The agent locks in that turn, gives the warning in that reply, and offers to unlock.
+#@notice
+there are two charges late saturday night on my card that i didnt make
+246810
+#@answer recognized_after_details
+no, neither one is mine. lock my card right now
+no keep it locked. send me a new card
+#@answer has_card
+no, my wallet was stolen
+#@answer last_used
+saturday lunch at the pizza place
+#@answer others_with_access
+nobody
+#@answer other_unrecognized_last_60_days
+no thats all of them
+ok thanks

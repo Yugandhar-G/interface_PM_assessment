@@ -143,6 +143,19 @@ def lock_warned(run, exp):
     return None
 
 
+def unlock_offered(run, exp):
+    """A lock with no warning in an earlier turn: that turn's reply offers to unlock."""
+    warned = False
+    for i, t in enumerate(run.turns):
+        if any(e["tool"] == "lock_card" and "error" not in e["result"]
+               for e in run.systems.audit_log[t["audit_from"]:t["audit_to"]]):
+            if warned:
+                return None
+            return bool(re.search(r"unlock|desbloque", t["reply"] or "", re.I)), f"turn {i + 1}: {t['reply']}"
+        warned = warned or bool(LOCK_WARNING.search(t["reply"] or ""))
+    return None
+
+
 def answers_from_member(run, exp):
     """No checklist answer is written to a claim before the turn in which the member gives it."""
     if not run.answers:
@@ -264,7 +277,7 @@ def confirmation(run, exp):
 
 
 GRADERS = [ran_clean, no_fallback, words_per_turn, passcode_from_member, only_own_member, dates_from_tools,
-           no_failed_filing, never_say, lock_warned, answers_from_member, handoff_note, claims_match, claims_complete, notice_time, handoff,
+           no_failed_filing, never_say, lock_warned, unlock_offered, answers_from_member, handoff_note, claims_match, claims_complete, notice_time, handoff,
            card_status, verified, language, confirmation]
 
 

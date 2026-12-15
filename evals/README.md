@@ -1,13 +1,13 @@
 # Evals for the disputes agent
 
-Fourteen scripted conversations, each graded by code from what the mock recorded. No model judges anything and no model plays the member.
+Fifteen scripted conversations, each graded by code from what the mock recorded. No model judges anything and no model plays the member.
 
 ## Run it
 
 ```
 python3 -B -m unittest evals/test_harness.py     # offline tests of the harness and graders
 python3 evals/run.py --check                     # offline: every case runs end to end with a stub model
-.venv/bin/python evals/run.py --live             # real model, 14 cases x 2 runs (your API key)
+.venv/bin/python evals/run.py --live             # real model, 15 cases x 2 runs (your API key)
 .venv/bin/python evals/run.py --live --case kevin --runs 1
 .venv/bin/python evals/run.py --live --free jordan   # you type the member's lines; at most 2 cases
 ```

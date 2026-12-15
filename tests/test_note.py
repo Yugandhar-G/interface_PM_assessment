@@ -72,10 +72,15 @@ class TrimTest(unittest.TestCase):
     def test_trim_keeps_the_question_and_drops_middle_sentences(self):
         from agent.guards import trim
         text = "Done. " + "Word " * 38 + "end. Next step is Tuesday. ¿Algo más?"
-        self.assertEqual(trim(text, 40), "Done. ¿Algo más?")
-        self.assertEqual(trim("One. Two. Three.", 2), "One. Two.")
+        self.assertEqual(trim(text, 40), "Done. Next step is Tuesday. ¿Algo más?")  # one long sentence goes, the rest stay
+        self.assertEqual(trim("One. Two. Three.", 2), "One. Three.")
+        self.assertEqual(trim("One two. Three four. Five six. Seven?", 3), "One two. Seven?")  # no single cut fits: leading sentences
+        offer = ("Your claim is complete and the details are sent. A specialist can do the job you asked about today. "
+                 "The wait is twelve minutes. Would you like to hold or get a callback?")
+        self.assertEqual(trim(offer, 28), offer.replace("The wait is twelve minutes. ", ""))  # the offer the question is about stays
         self.assertEqual(trim("Is " + "this " * 50 + "ok?", 40), "")
         self.assertEqual(trim("Short one?", 40), "Short one?")
+        self.assertEqual(trim("One two. Three four. Five?", 40), "One two. Three four. Five?")  # a text that fits is never cut
 
     def test_a_retry_that_fits_is_spoken_whole(self):
         agent, _, _ = make_agent([LONG, text_reply("Your claim is filed. Anything else?")])
