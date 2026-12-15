@@ -1,12 +1,14 @@
-Caller phone ends 2290. Clock Monday 2026-08-24T07:05:00-05:00.
+Caller phone ends 2290. Clock Monday 2026-08-24T07:05:01-05:00.
 
 **Member:** There's a charge on my card from SQ *BLUE HERON that I don't recognize.
+
+*[not spoken: Notice time is 2026-08-24T07:05:01-05:00. Looking up the member.]*
 
 `find_member_by_phone({"phone_last4": "2290"})` -> `{"member_id": "M-1002", "preferred_language": "en"}`
 
 `send_passcode({"member_id": "M-1002"})` -> `{"sent_to": "••2290"}`
 
-**Agent:** I've texted a passcode to your phone ending in 2290. Once you're verified, we'll look up the SQ *BLUE HERON charge together. What's the code?
+**Agent:** I've texted a passcode to your phone ending in 2290, so I can look into the Blue Heron charge. What's the code?
 
 **Member:** 246810
 
@@ -18,19 +20,19 @@ Caller phone ends 2290. Clock Monday 2026-08-24T07:05:00-05:00.
 
 `get_claims({"member_id": "M-1002"})` -> `{"claims": []}`
 
-**Agent:** Thanks, Priya, you're verified. That charge is Blue Heron Coffee at 212 Main Street in Mount Vernon, Iowa, for $6.75. The card's chip was used there on Saturday, August 22 at 8 a.m. Do you recognize it?
+**Agent:** Thanks, Priya, you're verified. That charge is Blue Heron Coffee at 212 Main Street in Mount Vernon, Iowa. It was $6.75, paid by chip on Saturday, August 22 at 8 a.m. Do you recognize it now?
 
 **Member:** Oh, Blue Heron Coffee. Yes, that's my coffee stop. That one is mine.
 
-**Agent:** Okay, then nothing gets filed, and the $6.75 charge stays as it is. Is there anything else on your card you'd like to check?
+**Agent:** Okay, Priya. I haven't filed anything, and nothing changes on your card. Is there anything else on your card you'd like me to check?
 
 **Member:** No, that's all. Thank you.
 
-**Agent:** You're welcome, Priya. Your card stays active, and nothing was filed. Enjoy your coffee, and have a good day!
+**Agent:** You're welcome, Priya. I didn't file anything, and your card stays active. Have a good morning.
 
 ## Outcome
 
-- Member M-1002; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:00-05:00
+- Member M-1002; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:01-05:00
 - Claims: none filed or on file
 - Done in this conversation: nothing besides the above
 

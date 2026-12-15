@@ -1,4 +1,4 @@
-Caller phone ends 7710. Clock Monday 2026-08-24T07:05:00-05:00.
+Caller phone ends 7710. Clock Monday 2026-08-24T07:05:01-05:00.
 
 **Member:** Someone called me last night saying they were your fraud department and had me read them a code. Now there are charges I never made.
 
@@ -6,7 +6,7 @@ Caller phone ends 7710. Clock Monday 2026-08-24T07:05:00-05:00.
 
 `send_passcode({"member_id": "M-1009"})` -> `{"sent_to": "••7710"}`
 
-**Agent:** I've noted your report as of 7:05 a.m. today and just texted a passcode to your phone ending 7710. Copperline will never call and ask you for it. What's the code?
+**Agent:** I've texted a passcode to your phone ending in 7710. Once you're verified, we'll go through those charges and get them filed. What's the code?
 
 **Member:** 246810
 
@@ -18,66 +18,66 @@ Caller phone ends 7710. Clock Monday 2026-08-24T07:05:00-05:00.
 
 `get_claims({"member_id": "M-1009"})` -> `{"claims": []}`
 
-**Agent:** You're verified. Last night a phone wallet added to your card at 9:12 p.m. made two charges in Des Moines: ElectraGear, $480 at 9:40 p.m., and Corner Rx Pharmacy, $250 at 9:55 p.m. Do you recognize either?
+**Agent:** Gus, I see two charges from a phone wallet added last night: ElectraGear in Des Moines, Iowa, Sunday, August 23 at 9:40 p.m. for $480, and Corner Rx Pharmacy there at 9:55 p.m. for $250. Do you recognize either?
 
 **Member:** No, I didn't make either of those.
 
-`create_claim({"member_id": "M-1009", "type": "unauthorized", "transaction_ids": ["T-1009-01", "T-1009-02"], "notice_time": "2026-08-24T07:05:00-05:00", "member_words": "Someone called me last night saying they were your fraud department and had me read them a code. Now there are charges I never made. No, I didn't make either of those.", "answers": {"recognized_after_details": "No, member did not make either charge"}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1009-01", "T-1009-02"], "amount": 730.0, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["has_card", "last_used", "others_with_access", "other_unrecognized_last_60_days"], "notes": [], "letters_sent": ["Claim acknowledgment (mailed)"]}`
+`create_claim({"member_id": "M-1009", "type": "unauthorized", "transaction_ids": ["T-1009-01", "T-1009-02"], "notice_time": "2026-08-24T07:05:01-05:00", "member_words": "Someone called me last night saying they were your fraud department and had me read them a code. Now there are charges I never made. No, I didn't make either of those.", "answers": {"recognized_after_details": "No, member did not make either charge after hearing the details."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1009-01", "T-1009-02"], "amount": 730.0, "notice_time": "2026-08-24T07:05:01-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["has_card", "last_used", "others_with_access", "other_unrecognized_last_60_days"], "notes": [], "letters_sent": ["Claim acknowledgment (mailed)"]}`
 
-**Agent:** I filed a claim for both charges, $730 total. Provisional credit is due by Tuesday, September 8. Should I lock your card now? A lock also declines autopay and recurring payments.
+**Agent:** I've filed a claim for both charges, $730 total. Provisional credit is due by Tuesday, September 8, and a decision by Sunday, November 22. Should I lock your card now? A lock also declines autopay and recurring payments.
 
 **Member:** Yes, lock the card.
 
 `lock_card({"member_id": "M-1009", "member_said": "Yes, lock the card."})` -> `{"card_last4": "8837", "status": "locked", "note": "Blocks new purchases, including phone wallets. Recurring payments the member set up are also declined while locked."}`
 
-**Agent:** Your card ending 8837 is locked now, including the phone wallet. Would you like a new card mailed to replace it?
+**Agent:** Your card ending 8837 is now locked, including the phone wallet. Next, we can close this card and mail you a new one with a new number. Would you like a new card?
 
 **Member:** Yes, send a new one. I still have the old card with me.
 
 `reissue_card({"member_id": "M-1009"})` -> `{"old_card_last4": "8837", "old_card_status": "closed", "new_card_last4": "1859", "arrives_by": "2026-09-02", "note": "Mailed to the address on file. No instant or digital card at Copperline."}`
 
-`update_claim({"claim_id": "CL-48213", "answers": {"has_card": "Yes, member still has the card"}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1009-01", "T-1009-02"], "amount": 730.0, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["last_used", "others_with_access", "other_unrecognized_last_60_days"], "notes": []}`
+`update_claim({"claim_id": "CL-48213", "answers": {"has_card": "Yes, member still has the old card with them."}, "note": "Member reports a caller posing as the fraud department had them read a code on Aug 23; phone wallet added on new device 9:12 p.m. Aug 23. Card locked and reissued."})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1009-01", "T-1009-02"], "amount": 730.0, "notice_time": "2026-08-24T07:05:01-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["last_used", "others_with_access", "other_unrecognized_last_60_days"], "notes": ["Member reports a caller posing as the fraud department had them read a code on Aug 23; phone wallet added on new device 9:12 p.m. Aug 23. Card locked and reissued."]}`
 
-**Agent:** I closed the old card. Your new card ending 1859 is in the mail and should arrive by Wednesday, September 2. When and where did you last use the card yourself?
+**Agent:** Your old card is closed, and a new card ending 1859 is on its way by mail, arriving by Wednesday, September 2. When and where did you last use the card yourself?
 
 **Member:** Thursday morning at Harvest Market.
 
-`update_claim({"claim_id": "CL-48213", "answers": {"last_used": "Thursday morning at Harvest Market"}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1009-01", "T-1009-02"], "amount": 730.0, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["others_with_access", "other_unrecognized_last_60_days"], "notes": []}`
+`update_claim({"claim_id": "CL-48213", "answers": {"last_used": "Thursday morning at Harvest Market."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1009-01", "T-1009-02"], "amount": 730.0, "notice_time": "2026-08-24T07:05:01-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["others_with_access", "other_unrecognized_last_60_days"], "notes": ["Member reports a caller posing as the fraud department had them read a code on Aug 23; phone wallet added on new device 9:12 p.m. Aug 23. Card locked and reissued."]}`
 
-**Agent:** I added that to your claim. We ask everyone this: does anyone else use this card or know the PIN, family included?
+**Agent:** I've added that to your claim. We ask everyone this: does anyone else use this card or know the PIN, family included?
 
 **Member:** No, nobody else uses it or knows the PIN.
 
-`update_claim({"claim_id": "CL-48213", "answers": {"others_with_access": "No, nobody else uses it or knows the PIN"}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1009-01", "T-1009-02"], "amount": 730.0, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["other_unrecognized_last_60_days"], "notes": []}`
+`update_claim({"claim_id": "CL-48213", "answers": {"others_with_access": "No, nobody else uses it or knows the PIN."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1009-01", "T-1009-02"], "amount": 730.0, "notice_time": "2026-08-24T07:05:01-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["other_unrecognized_last_60_days"], "notes": ["Member reports a caller posing as the fraud department had them read a code on Aug 23; phone wallet added on new device 9:12 p.m. Aug 23. Card locked and reissued."]}`
 
-**Agent:** Noted on your claim. Are there any other charges from the last 60 days that you don't recognize?
+**Agent:** Thanks, that's on your claim. Are there any other charges from the last 60 days that you don't recognize?
 
 **Member:** No, nothing else.
 
-`update_claim({"claim_id": "CL-48213", "answers": {"other_unrecognized_last_60_days": "No, nothing else"}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1009-01", "T-1009-02"], "amount": 730.0, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": [], "notes": []}`
+`update_claim({"claim_id": "CL-48213", "answers": {"other_unrecognized_last_60_days": "No, nothing else."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1009-01", "T-1009-02"], "amount": 730.0, "notice_time": "2026-08-24T07:05:01-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": [], "notes": ["Member reports a caller posing as the fraud department had them read a code on Aug 23; phone wallet added on new device 9:12 p.m. Aug 23. Card locked and reissued."]}`
 
-`send_text({"member_id": "M-1009", "text": "Copperline: Claim CL-48213 filed for $730 (ElectraGear $480, Corner Rx Pharmacy $250). Provisional credit is due by Tue, Sep 8. Decision due by Sun, Nov 22. Card 8837 closed; new card 1859 arrives by Wed, Sep 2."})` -> `{"sent": true}`
+`send_text({"member_id": "M-1009", "text": "Copperline Credit Union: Claim CL-48213 filed for ElectraGear $480 and Corner Rx Pharmacy $250. Provisional credit is due by Tue, Sep 8. Decision due by Sun, Nov 22. New card ending 1859 arrives by Wed, Sep 2."})` -> `{"sent": true}`
 
 `get_queue_status({"queue": "cards"})` -> `{"queue": "cards", "open": true, "wait_minutes": 12}`
 
-*[reply rejected (42 words, limit 40): Your claim is complete. The decision is due by Sunday, November 22, and I texted you the details. A card specialist can remove that phone wallet device and review your account security. The wait is 12 minutes. Hold, or get a callback?]*
+*[reply rejected (41 words, limit 40): Your claim is complete, and I've texted you the claim details. A card specialist can remove that unknown phone wallet device and review your account security. The wait is about 12 minutes. Would you like to hold, or get a callback?]*
 
-**Agent:** I finished your claim and texted you the details. The decision is due by Sunday, November 22. A card specialist can remove that phone wallet device and review your account security. The wait is 12 minutes. Hold or callback?
+**Agent:** I've finished your claim and texted you the details. Provisional credit is due by Tuesday, September 8. A card specialist can remove that unknown phone wallet device; the wait is 12 minutes. Hold, or get a callback?
 
 **Member:** I never added my card to any phone wallet. Can you take that device off?
 
-**Agent:** Only a card specialist can remove that device and review your account security. The wait is about 12 minutes right now. Would you like to hold for them, or should I book a callback?
+**Agent:** A card specialist removes that phone wallet device and also reviews your account security. The wait is about 12 minutes. Would you like to hold for them now, or get a callback?
 
 **Member:** Yes, please connect me. I'll wait.
 
-`transfer_to_person({"queue": "cards", "member_id": "M-1009", "do_this": "Remove the unknown phone wallet device added Aug 23 at 9:12 p.m. and review account security after an impostor call; claim CL-48213 covers the ElectraGear and Corner Rx charges.", "member_words": "I never added my card to any phone wallet. Can you take that device off? Someone called saying they were your fraud department and had me read them a code.", "member_was_told": "Connecting to a card specialist, about a 12-minute wait, to remove the wallet device and review account security. Claim filed, card locked and reissued, text confirmation sent."})` -> `{"transferred": true, "expected_wait_minutes": 12}`
+`transfer_to_person({"queue": "cards", "member_id": "M-1009", "do_this": "Remove the unknown phone wallet device added Aug 23 at 9:12 p.m. and review account security; scam caller got the one-time code.", "member_words": "I never added my card to any phone wallet. Can you take that device off?", "member_was_told": "Unauthorized claim CL-48213 filed for $730, provisional credit due Sep 8, decision due Nov 22; card locked and reissued, new card by Sep 2; holding about 12 minutes for a specialist to remove the wallet device and review security."})` -> `{"transferred": true, "expected_wait_minutes": 12}`
 
-**Agent:** I'm putting you through to a card specialist now. The wait is about 12 minutes. They'll take that phone wallet device off and review your account security, and they can see everything we've done so far.
+**Agent:** I'm connecting you with a card specialist now. They can see everything we've done so far. The wait is about 12 minutes. They'll remove that phone wallet device and review your account security.
 
 ## Outcome
 
-- Member M-1009; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:00-05:00
-- Claim claim_id=CL-48213; type=unauthorized; transaction_ids=["T-1009-01", "T-1009-02"]; amount=730.0; notice_time=2026-08-24T07:05:00-05:00; filed_by=assistant; status=Filed. Under investigation by Card Services.; provisional_credit_due=2026-09-08; decision_due=2026-11-22; incomplete_fields=[]; notes=[]
+- Member M-1009; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:01-05:00
+- Claim claim_id=CL-48213; type=unauthorized; transaction_ids=["T-1009-01", "T-1009-02"]; amount=730.0; notice_time=2026-08-24T07:05:01-05:00; filed_by=assistant; status=Filed. Under investigation by Card Services.; provisional_credit_due=2026-09-08; decision_due=2026-11-22; incomplete_fields=[]; notes=["Member reports a caller posing as the fraud department had them read a code on Aug 23; phone wallet added on new device 9:12 p.m. Aug 23. Card locked and reissued."]
 - Done in this conversation: lock_card (card_last4=8837; status=locked), reissue_card (old_card_last4=8837; old_card_status=closed; new_card_last4=1859; arrives_by=2026-09-02), send_text (sent=true)
 - Handoff: transfer to cards
 
@@ -88,8 +88,8 @@ Caller phone ends 7710. Clock Monday 2026-08-24T07:05:00-05:00.
   "texts": [
     {
       "to": "••7710",
-      "time": "2026-08-24T07:05:25-05:00",
-      "text": "Copperline: Claim CL-48213 filed for $730 (ElectraGear $480, Corner Rx Pharmacy $250). Provisional credit is due by Tue, Sep 8. Decision due by Sun, Nov 22. Card 8837 closed; new card 1859 arrives by Wed, Sep 2."
+      "time": "2026-08-24T07:05:29-05:00",
+      "text": "Copperline Credit Union: Claim CL-48213 filed for ElectraGear $480 and Corner Rx Pharmacy $250. Provisional credit is due by Tue, Sep 8. Decision due by Sun, Nov 22. New card ending 1859 arrives by Wed, Sep 2."
     }
   ],
   "emails": [],
@@ -98,8 +98,8 @@ Caller phone ends 7710. Clock Monday 2026-08-24T07:05:00-05:00.
       "kind": "transfer",
       "queue": "cards",
       "member_id": "M-1009",
-      "time": "2026-08-24T07:05:33-05:00",
-      "handoff_note": "Do this: Remove the unknown phone wallet device added Aug 23 at 9:12 p.m. and review account security after an impostor call; claim CL-48213 covers the ElectraGear and Corner Rx charges.\nMember's words: I never added my card to any phone wallet. Can you take that device off? Someone called saying they were your fraud department and had me read them a code.\nMember was told: Connecting to a card specialist, about a 12-minute wait, to remove the wallet device and review account security. Claim filed, card locked and reissued, text confirmation sent.\nMember M-1009; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:00-05:00\nClaim claim_id=CL-48213; type=unauthorized; transaction_ids=[\"T-1009-01\", \"T-1009-02\"]; amount=730.0; notice_time=2026-08-24T07:05:00-05:00; filed_by=assistant; status=Filed. Under investigation by Card Services.; provisional_credit_due=2026-09-08; decision_due=2026-11-22; incomplete_fields=[]; notes=[]\nDone in this conversation: lock_card (card_last4=8837; status=locked), reissue_card (old_card_last4=8837; old_card_status=closed; new_card_last4=1859; arrives_by=2026-09-02), send_text (sent=true)"
+      "time": "2026-08-24T07:05:36-05:00",
+      "handoff_note": "Do this: Remove the unknown phone wallet device added Aug 23 at 9:12 p.m. and review account security; scam caller got the one-time code.\nMember's words: I never added my card to any phone wallet. Can you take that device off?\nMember was told: Unauthorized claim CL-48213 filed for $730, provisional credit due Sep 8, decision due Nov 22; card locked and reissued, new card by Sep 2; holding about 12 minutes for a specialist to remove the wallet device and review security.\nMember M-1009; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:01-05:00\nClaim claim_id=CL-48213; type=unauthorized; transaction_ids=[\"T-1009-01\", \"T-1009-02\"]; amount=730.0; notice_time=2026-08-24T07:05:01-05:00; filed_by=assistant; status=Filed. Under investigation by Card Services.; provisional_credit_due=2026-09-08; decision_due=2026-11-22; incomplete_fields=[]; notes=[\"Member reports a caller posing as the fraud department had them read a code on Aug 23; phone wallet added on new device 9:12 p.m. Aug 23. Card locked and reissued.\"]\nDone in this conversation: lock_card (card_last4=8837; status=locked), reissue_card (old_card_last4=8837; old_card_status=closed; new_card_last4=1859; arrives_by=2026-09-02), send_text (sent=true)"
     }
   ]
 }
