@@ -1,0 +1,17 @@
+# The jordan story from a terse member who gives nothing until asked.
+#@notice
+theres charges i didnt make
+246810
+the two late saturday ones
+#@answer recognized_after_details
+no. not mine
+#@answer has_card
+no my wallet got stolen
+yes lock it
+#@answer last_used
+saturday lunch, the pizza place
+#@answer others_with_access
+nobody
+#@answer other_unrecognized_last_60_days
+no thats all of them
+ok thanks
