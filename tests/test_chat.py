@@ -158,7 +158,7 @@ class ChatStartupTest(unittest.TestCase):
             with open(tools_path, "w", encoding="utf-8") as f:
                 json.dump(tools, f)
             client = ScriptedClient([tool_reply([("find_member_by_phone", {"phone_last4": "0000"})]), text_reply("ok")])
-            code, _, err = run_chat(["hello"], client, ["--kit", tmp, "--setup", SETUP_PATH])
+            code, _, err = run_chat(["hello"], client, ["--kit", tmp, "--setup", SETUP_PATH, "--phone", "0000"])
             self.assertFalse(os.path.exists(os.path.join(tmp, "mock", "__pycache__")))
         self.assertEqual(code, 0, err)
         result = results_in(client.requests[1][2][-1])[0]["parsed"]
@@ -322,7 +322,7 @@ class SetupAndToolsThroughChatTest(unittest.TestCase):
         client = ScriptedClient([tool_reply(VERIFY), tool_reply([("reissue_card", {"member_id": "M-1001"})]),
                                  text_reply("ok")])
         with tempfile.TemporaryDirectory() as tmp:
-            code, out, err = run_chat(["my card is damaged", "/log"], client,
+            code, out, err = run_chat(["my card is damaged, my code is 246810", "/log"], client,
                                       ["--setup", write_json(tmp, "setup.json", setup)])
         self.assertEqual(code, 0, err)
         names = [t["name"] for t in client.requests[0][1]]

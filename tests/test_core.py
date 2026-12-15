@@ -1,10 +1,9 @@
 import copy
 import json
-import re
 import unittest
 from datetime import datetime
 
-from helpers import SETUP, TOOLS, assert_valid_history, make_agent, results_in
+from helpers import CODE_TURN, SETUP, TOOLS, assert_valid_history, make_agent, results_in
 from agent.client import make_reply
 from agent.core import MAX_TOOL_ROUNDS
 from fakes import raises, refusal_reply, text_reply, tool_reply
@@ -14,7 +13,7 @@ FALLBACK = SETUP["wording"]["fallback_line"]
 VERIFY_AND_LOCK = [("find_member_by_phone", {"phone_last4": "4471"}),
                    ("send_passcode", {"member_id": "M-1001"}),
                    ("check_passcode", {"member_id": "M-1001", "code": "246810"}),
-                   ("lock_card", {"member_id": "M-1001"})]
+                   ("lock_card", {"member_id": "M-1001", "member_said": "lock my card"})]
 
 
 class MemoryTest(unittest.TestCase):
@@ -57,15 +56,15 @@ class MemoryTest(unittest.TestCase):
 
 class ToolRoundTest(unittest.TestCase):
     def test_tool_round_changes_mock_state_and_reaches_next_request(self):  # AC 7
-        def check_with_code_from_note(system, tools, messages):
-            note = results_in(messages[-1])[0]["parsed"]["note"]
-            return tool_reply([("check_passcode", {"member_id": "M-1001", "code": re.search(r"\d{6}", note).group()})])
-        lock = tool_reply([("lock_card", {"member_id": "M-1001"})])
+        def check_after_send_result(system, tools, messages):  # the send_passcode result reached this request
+            self.assertEqual(set(results_in(messages[-1])[0]["parsed"]), {"sent_to"})
+            return tool_reply([("check_passcode", {"member_id": "M-1001", "code": "246810"})])
+        lock = tool_reply([("lock_card", {"member_id": "M-1001", "member_said": "lock it"})])
         agent, systems, client = make_agent([
             tool_reply([("find_member_by_phone", {"phone_last4": "4471"})]),
             tool_reply([("send_passcode", {"member_id": "M-1001"})]),
-            check_with_code_from_note, lock, text_reply("Your card is locked.")])
-        self.assertEqual(agent.turn("someone used my card"), "Your card is locked.")
+            check_after_send_result, lock, text_reply("Your card is locked.")])
+        self.assertEqual(agent.turn(f"someone used my card, {CODE_TURN}, lock it"), "Your card is locked.")
         self.assertEqual(systems.members["M-1001"]["card"]["status"], "locked")
         self.assertIn("lock_card", [e["tool"] for e in systems.audit_log])
         last = client.requests[4][2][-1]
@@ -91,13 +90,13 @@ class ToolRoundTest(unittest.TestCase):
         self.assertEqual(systems.audit_log, [])
 
     def test_mock_exception_and_missing_arguments(self):  # R3.4
-        agent, systems, client = make_agent([tool_reply([("find_member_by_phone", None)]), text_reply("ok")])
+        agent, systems, client = make_agent([tool_reply([("get_queue_status", None)]), text_reply("ok")])
         def boom(name, args):
             self.assertEqual(args, {})
             raise RuntimeError("boom")
         systems.call = boom
         agent.turn("hi")
-        self.assertEqual(results_in(client.requests[1][2][-1])[0]["parsed"], {"error": "find_member_by_phone failed: boom"})
+        self.assertEqual(results_in(client.requests[1][2][-1])[0]["parsed"], {"error": "get_queue_status failed: boom"})
 
     def test_several_calls_in_one_round(self):  # AC 9
         two = tool_reply([("find_member_by_phone", {"phone_last4": "4471"}), ("get_queue_status", {"queue": "cards"})])
@@ -159,7 +158,7 @@ class TurnControlTest(unittest.TestCase):
 
     def check_tool_results_kept(self, failing_step):
         agent, systems, client = make_agent([tool_reply(VERIFY_AND_LOCK), failing_step, text_reply("next")])
-        self.assertEqual(agent.turn("my wallet was stolen, lock my card"), FALLBACK["en"])
+        self.assertEqual(agent.turn(f"{CODE_TURN}. My wallet was stolen, lock my card"), FALLBACK["en"])
         self.assertEqual(systems.members["M-1001"]["card"]["status"], "locked")
         self.assertEqual(agent.messages[-1], {"role": "assistant", "content": [{"type": "text", "text": FALLBACK["en"]}]})
         assert_valid_history(self, agent.messages)
@@ -226,7 +225,7 @@ class UnexpectedFailureTest(unittest.TestCase):  # round 1 item 3 (ux N11, code 
     def test_failure_after_a_tool_ran_keeps_its_result(self):
         agent, systems, client = make_agent([tool_reply(VERIFY_AND_LOCK), lambda *a: None, text_reply("next")])
         with self.assertRaises(AttributeError) as ctx:
-            agent.turn("lock my card")
+            agent.turn(f"{CODE_TURN}, lock my card")
         agent.recover(ctx.exception)
         self.assertEqual(agent.messages[-1], {"role": "assistant", "content": [{"type": "text", "text": FALLBACK["en"]}]})
         assert_valid_history(self, agent.messages)

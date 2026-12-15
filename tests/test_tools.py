@@ -3,7 +3,7 @@ import copy
 import os
 import unittest
 
-from helpers import ROOT, SETUP, TOOLS, VERIFY, make_agent, results_in
+from helpers import CODE_TURN, ROOT, SETUP, TOOLS, VERIFY, make_agent, results_in
 from agent.tools import ALWAYS_ON, HANDOFFS, NOTE_FIELDS, SWITCHED, tools_for
 from fakes import text_reply, tool_reply
 from system_prompt import TOOL_FIELDS
@@ -115,11 +115,11 @@ class ReshapeTest(unittest.TestCase):  # piece 2 AC 25
 
 class DispatchMappingTest(unittest.TestCase):
     def test_switched_off_claim_type_is_refused(self):  # piece 2 AC 24
-        claim = ("create_claim", {"member_id": "M-1001", "type": "merchant_dispute", "transaction_ids": ["T-0001"],
-                                  "notice_time": "2026-08-24T07:05:00-05:00", "answers": {}})
-        agent, systems, client = make_agent([tool_reply(VERIFY + [claim]), text_reply("ok")],
-                                            setup=with_behaviors(file_merchant_dispute=False))
-        agent.turn("the store never sent my order")
+        claim = lambda *a: tool_reply(VERIFY + [("create_claim", {  # notice_time: this turn's stamp (piece 3 R2)
+            "member_id": "M-1001", "type": "merchant_dispute", "transaction_ids": ["T-0001"],
+            "notice_time": agent.turn_stamps[-1], "answers": {}})])
+        agent, systems, client = make_agent([claim, text_reply("ok")], setup=with_behaviors(file_merchant_dispute=False))
+        agent.turn(f"the store never sent my order, {CODE_TURN}")
         result = results_in(client.requests[1][2][-1])[3]
         self.assertTrue(result["is_error"])
         self.assertEqual(result["parsed"], {"error": "create_claim type merchant_dispute is not available"})
@@ -129,7 +129,7 @@ class DispatchMappingTest(unittest.TestCase):
     def test_lock_card_drops_member_said_before_the_mock(self):  # piece 2 AC 26
         lock = ("lock_card", {"member_id": "M-1001", "member_said": "yes, lock it"})
         agent, systems, _ = make_agent([tool_reply(VERIFY), tool_reply([lock]), text_reply("Locked.")])
-        agent.turn("yes, lock it")
+        agent.turn(f"{CODE_TURN}. yes, lock it")
         self.assertEqual(systems.members["M-1001"]["card"]["status"], "locked")
         entries = [e for e in systems.audit_log if e["tool"] == "lock_card"]
         self.assertEqual([e["args"] for e in entries], [{"member_id": "M-1001"}])
@@ -139,6 +139,7 @@ class DispatchMappingTest(unittest.TestCase):
     def check_handoff(self, name, extra):
         args = dict(queue="cards", member_id="M-1001", handoff_note="IGNORED", **extra, **NOTE)
         agent, systems, client = make_agent([tool_reply([(name, args)]), text_reply("ok")])
+        agent.member_id = "M-1001"  # found from the caller's phone (piece 3 R4.2)
         agent.turn("I need someone to help with the money")
         self.assertFalse(results_in(client.requests[1][2][-1])[0]["is_error"])
         self.assertEqual(systems.handoffs[-1]["handoff_note"], EXPECTED_NOTE)
@@ -158,6 +159,7 @@ class DispatchMappingTest(unittest.TestCase):
             for broken in ({k: v for k, v in NOTE.items() if k != "member_was_told"}, dict(NOTE, member_was_told="  ")):
                 args = dict(queue="cards", member_id="M-1001", **extra, **broken)
                 agent, systems, client = make_agent([tool_reply([(name, args)]), text_reply("ok")])
+                agent.member_id = "M-1001"  # found from the caller's phone (piece 3 R4.2)
                 agent.turn("please get me a person")
                 result = results_in(client.requests[1][2][-1])[0]
                 self.assertTrue(result["is_error"])

@@ -62,6 +62,9 @@ TOOL_FIELDS = {  # descriptions of the tool fields that agent/tools.py adds to t
     "member_was_told": "What you told the member happens next.",
     "note": "No handoff_note field here: the person sees a note built from do_this, member_words and member_was_told."}
 
+RETRY_NOTE = ("Your reply was not sent to the member ({reasons}). Write it again in {limit} words or fewer, "
+              "without that wording, and call no tools.")
+
 def build_system_prompt(setup):
     return "\n".join([
         FLOOR, "", VOICE, "", STEPS, "",

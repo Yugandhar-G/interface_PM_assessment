@@ -23,6 +23,7 @@ SETUP = load_setup(SETUP_PATH, TOOLS)
 OFFERED = tools_for(SETUP, TOOLS)
 VERIFY = [("find_member_by_phone", {"phone_last4": "4471"}), ("send_passcode", {"member_id": "M-1001"}),
           ("check_passcode", {"member_id": "M-1001", "code": "246810"})]
+CODE_TURN = "my code is 246810"  # VERIFY's check_passcode passes only after a member turn typed the code
 
 
 def make_agent(steps, phone="4471", setup=None, tools=None, now=None):
