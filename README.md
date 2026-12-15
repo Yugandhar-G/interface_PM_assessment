@@ -1,36 +1,63 @@
-# Copperline disputes kit
+# Copperline disputes agent
 
-Everything here is fictional and built for this exercise. Read the brief first (`BRIEF.pdf`).
+A terminal chat agent that handles debit card disputes on the kit's mock systems. A plain Python tool loop around the Anthropic Messages API: one agent, no framework.
+
+## Run it
 
 ```
-data/members.json            9 members, their cards and recent transactions (up to about 90 days)
-data/claims.json             claims already open in ClaimDesk
-data/queues.json             contact center queues: hours and current waits
-data/claimdesk_settings.json Card Services' ClaimDesk settings (auto-credit rule, written confirmation, holidays)
-mock/systems.py              the mock systems the agent can call (Python 3.9+, standard library only)
-mock/tools.json              tool definitions for those systems, ready to pass to a model
-starter/chat.py              a bare terminal chat wired to the mock, so you don't start from zero
+pip install -U anthropic        # then `ant auth login`, or set ANTHROPIC_API_KEY
+python chat.py --phone 4471     # last four digits of the calling phone
 ```
 
-## The mock
+- **Other kit or credit union:** `--kit /path/to/kit` and `--setup setup/other.json`.
+- **Chat commands:** `/time`, `/log`, `/out`, `/save file.md`, `/quit`.
+- **Tests, no key:** `python -B -m unittest discover -s tests`
 
-- The clock starts at **Monday, August 24, 2026, 7:05 AM Central** and runs forward in real time. `Systems().set_now(...)` moves it. We'll move it in the live session, so make sure your agent reads the time from the mock rather than assuming it. Times are ISO 8601; the mock treats Central as UTC−5, which is right for every date in this exercise.
-- Every member's one-time passcode is `246810`.
-- `list_transactions` returns 60 days unless you ask for more.
-- Each member's tools work only after `check_passcode` succeeds in that conversation.
-- `Systems().reset()` puts everything back as it was. Each conversation should start from a reset.
-- `audit_log`, `texts`, `emails` and `handoffs` on the `Systems` object record what the agent did.
-- ClaimDesk works out the claim's due dates and mails the member's letters. The agent shouldn't do date arithmetic of its own.
-- `claimdesk_settings.json` belongs to Card Services, not to the agent. You can read it. The setup your agent needs from a credit union is yours to design (see the brief).
+## What it finishes, hands to a person, and never does
 
-Use the mock as is, change it, or port it to another language. If you change how a system behaves, say so in your README, because we'll run your agent against ours in the live session.
+**Finishes itself:** verifies the member by passcode; explains a charge with the merchant's real name and place; explains a pending hold; files all three claim types and completes the ClaimDesk checklist so no analyst calls back; locks and reissues the card; handles existing claims; confirms by text or email. Turns are 40 words or fewer. It files once the member has heard the charge details and still disputes the charge, so a dropped call leaves a claim with the right notice time. The next conversation finishes it with `update_claim`.
 
-## The starter
+**Hands to a person** only when the member needs something the agent has no tool for and a person can do. For Copperline that is the brief's four jobs, listed in the setup. Also when the member cannot be verified, or still wants a person after the agent has done its part. One note carries the job or jobs (`HANDOFF.md`). After two "say that again" replies in a row, code transfers the member or books a callback.
 
-`starter/chat.py` runs a plain chat loop with the tools attached and one line of instructions. It works, and it's a weak disputes agent. Keep it, rewrite it, or throw it away.
+**Never does:** decide a claim, predict or promise an outcome, put a condition on an unauthorized claim, say or hint that the member or family made a charge, work out a date itself, or act for any member but the one the calling phone resolves to.
 
-It uses Claude (`pip install -U anthropic`, then `ant auth login` or set `ANTHROPIC_API_KEY`). Any model or provider is fine. Use your own API key or account; we don't provide one.
+**Three layers.** Facts come from tool output. Policy no system returns is in the setup. The floor is in code and prompt, and no setup can switch it off. Code checks reply length (one retry, then a cut that keeps the closing question) and `never_say` patterns, and checks the notice time, the lock request and the passcode (`agent/guards.py`). The mock holds all state.
 
-You don't need a web page, a server, WebSockets or voice. This terminal chat is enough.
+## The setup, and who approves each part
 
-Chat commands: `/time <ISO time>` moves the clock, `/log` shows tool calls, `/out` shows texts, emails and handoffs, `/save <file.md>` writes the transcript (with tool calls and handoff notes) for your submission, `/quit` ends.
+`setup/copperline.json` holds policy only. Change a value, not code: set `behaviors.send_text` to `false` and that tool is no longer offered to the model.
+
+| Block | What it sets | Approved by |
+|---|---|---|
+| `identity`, `voice`, `routing` | Name, languages, greeting, 40-word turns, queues, callback threshold | Grace Holloway, head of operations |
+| `behaviors` | One switch per action | Owen Adeyemi, compliance officer |
+| `checklist`, `merchant_dispute` | Question wording; merchant-first rule | Tasha Greene, disputes supervisor, and Owen Adeyemi |
+| `person_only_jobs` | Jobs only a person does, and what the member hears | Grace Holloway and Tasha Greene |
+| `wording` | Fixed lines and `never_say` patterns | Owen Adeyemi |
+
+All Copperline wording is my proposal, not yet reviewed by them. The note's fields are fixed in code; Tasha Greene's team reads them, so she would approve them.
+
+## Left out, and assumptions
+
+- **Languages:** English and Spanish, as the brief scopes it (rule 8).
+- Callers are looked up only by the phone they call from. A report before verification files no claim; its time counts as notice if they verify later in the same chat.
+- Spanish handoffs go to the `spanish` queue, or `cards` when it is closed.
+
+## Tested
+
+Fourteen scripted conversations, two runs each, plus a renamed copy of the kit, in the `evals` branch. Graded by code, no model plays the member. Last full live run, commit `4f405c7`: 25 of 28 passed [update after final rerun]. One failure was the agent (below); two were a script and a grader. 
+
+## Two things that went wrong
+
+1. **A filed claim ended in "say that again".** In one Spanish run, after filing and texting, a 47-word reply was rejected. The retry said "Recibirá crédito provisional...", which the `never_say` promise rule rejected. Two rejections gave the fallback line after the work was done. Now a setup line in each language says "Provisional credit is due by <date>", and the prompt forbids saying the member will receive it (`evals/results/2026-12-15-4f405c7/spanish-run2.md`).
+2. **A checklist answer the member never gave.** The member said "no. not mine" to a different question, and the agent wrote `has_card = No` on the claim: a made-up fact. The prompt now says to record an answer only when the member gave it; otherwise ask. A grader checks this. In the next run the agent asked (`evals/results/2026-12-15-7425abe/jordan_vague-run1.md`).
+
+## How rule 9 would be met
+
+Not built. Every model call, tool call, refused reply and spoken reply would go to an append-only log. Each `behaviors` switch turns one action off. Identity, read and handoff tools have no switch; the way to a person must stay. Kit tools with no switch are never offered. The setup would be re-read at the start of each conversation, so a switch reaches new conversations within the hour, with no deploy.
+
+## Transcripts and sources
+
+`transcripts/`: `a_jordan.md`, `b_priya.md`, `c_kevin.md`, `d_gus.md` (handoff), and five more, each with an outcome block and any handoff note.
+
+Sources: the brief and the kit.
