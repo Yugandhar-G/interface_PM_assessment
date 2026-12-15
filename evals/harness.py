@@ -1,10 +1,10 @@
 """Runs one case through the agent's own chat.main and records what the graders need.
 
-The agent is imported from another folder and never written to. Two names in its chat module are
+The agent is always one committed state, exported to a temporary folder; its repository is never written to. Two names in its chat module are
 wrapped for the length of a run: load_systems (to keep the mock's state) and DisputesAgent (to record
 each turn). Everything else, including how the tool list and the prompt are built, is the agent's own.
 """
-import contextlib, importlib, io, json, os, sys, tempfile
+import contextlib, importlib, io, json, os, subprocess, sys, tarfile, tempfile
 
 NOTICE = "#@notice"   # script line: the next member line is where the member first says a charge is wrong
 NEWCALL = "/newcall"  # script line: the conversation drops; what follows is a new one on the same systems
@@ -15,11 +15,41 @@ class SeamError(Exception):
     pass
 
 
+def _git(repo, *args):
+    r = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
+    if r.returncode:
+        raise SeamError(f"git {' '.join(args)} failed in {repo}: {r.stderr.strip()}")
+    return r.stdout.strip()
+
+
+def checkout(agent, dest, repo):
+    """Export one committed state of the agent into dest. -> (commit sha, note about uncommitted changes).
+
+    agent is a folder inside a git checkout (its HEAD is used) or a commit, branch or tag in `repo`.
+    Uncommitted changes never reach dest. Only `git archive` runs, so no repository is written to.
+    """
+    note = ""
+    if os.path.isdir(agent):
+        repo, rev = os.path.abspath(agent), "HEAD"
+        if _git(repo, "status", "--porcelain"):
+            note = "uncommitted changes there are ignored"
+    else:
+        rev = agent
+    sha = _git(repo, "rev-parse", "--verify", rev + "^{commit}")
+    tar = os.path.join(dest, "agent.tar")
+    os.makedirs(dest, exist_ok=True)
+    _git(_git(repo, "rev-parse", "--show-toplevel"), "archive", "--format=tar", "-o", tar, sha)
+    with tarfile.open(tar) as t:
+        t.extractall(dest)
+    os.unlink(tar)
+    return sha, note
+
+
 def load_chat(agent_dir):
     sys.dont_write_bytecode = True  # no __pycache__ in the agent's folder
     agent_dir = os.path.abspath(agent_dir)
     if not os.path.isfile(os.path.join(agent_dir, "chat.py")):
-        raise SeamError(f"no chat.py in {agent_dir}; pass --agent <folder holding the agent>")
+        raise SeamError(f"the agent commit has no chat.py at its top level")
     if agent_dir not in sys.path:
         sys.path.insert(0, agent_dir)
     chat = importlib.import_module("chat")

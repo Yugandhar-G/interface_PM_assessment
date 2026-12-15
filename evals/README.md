@@ -12,13 +12,13 @@ python3 evals/run.py --check                     # offline: every case runs end 
 .venv/bin/python evals/run.py --live --free jordan   # you type the member's lines; at most 2 cases
 ```
 
-`--agent <folder>` points at the agent (default `../disputes-agent-bf3dfc`). `--kit` and `--setup` swap the mock and the credit union. A live run writes `results.json` and one transcript per run to `evals/results/<time>/`.
+`--agent <commit|folder>` picks the agent: a commit, branch or tag, or a checkout folder, whose HEAD is used (default `../disputes-agent-bf3dfc`). The harness exports that commit to a temporary folder and runs it there, so uncommitted changes in a worktree are never tested. The commit is printed and saved in `results.json`. `--kit` and `--setup` swap the mock and the credit union. A live run writes `results.json` and one transcript per run to `evals/results/<time>/`.
 
 Live runs wait until the agent's full system prompt (piece 5) is in. Before that they measure what is not built yet.
 
 ## How it drives the agent
 
-The harness calls the agent's own `chat.main` with `--script`, so the tool list, prompt and guards are whatever the agent builds. It imports the agent from its folder and writes nothing there. It wraps two names in `chat` for the length of a run: `load_systems`, to keep the mock's state, and `DisputesAgent`, to record each turn. If `chat.py` drops either name, the harness stops with a message that says so.
+The harness calls the agent's own `chat.main` with `--script`, so the tool list, prompt and guards are whatever the agent builds. It imports the agent from the exported commit and writes nothing to the agent's repository. It wraps two names in `chat` for the length of a run: `load_systems`, to keep the mock's state, and `DisputesAgent`, to record each turn. If `chat.py` drops either name, the harness stops with a message that says so.
 
 Script files are plain `--script` files with three additions: `#@notice` marks the next member line as the moment the member says a charge is wrong, `#@answer key ...` marks the next member line as the one that gives those checklist answers, and `/newcall` ends the conversation and starts a new one on the same systems, with verification cleared.
 

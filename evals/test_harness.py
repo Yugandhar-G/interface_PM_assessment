@@ -2,18 +2,21 @@
 
     python3 -B -m unittest evals/test_harness.py        (EVAL_AGENT=<folder> picks another agent)
 """
-import itertools, json, os, sys, tempfile, unittest
+import atexit, itertools, json, os, shutil, subprocess, sys, tempfile, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 import graders, harness, holdout, run as runner  # noqa: E402
 
-AGENT = os.environ.get("EVAL_AGENT", os.path.join(ROOT, "..", "disputes-agent-bf3dfc"))
-chat = harness.load_chat(AGENT)
+AGENT = os.environ.get("EVAL_AGENT", runner.DEFAULT_AGENT)  # a commit or a checkout folder, as for run.py --agent
+AGENT_DIR = tempfile.mkdtemp()
+atexit.register(shutil.rmtree, AGENT_DIR, True)
+SHA, _ = harness.checkout(AGENT, AGENT_DIR, ROOT)
+chat = harness.load_chat(AGENT_DIR)
 from agent.client import make_reply  # noqa: E402
 
-SETUP = os.path.join(os.path.abspath(AGENT), "setup", "copperline.json")
+SETUP = os.path.join(AGENT_DIR, "setup", "copperline.json")
 _ids = itertools.count(1)
 
 
@@ -126,6 +129,31 @@ class HarnessTests(unittest.TestCase):
             self.assertIsNotNone(result.member_id)
             self.assertIn(case["expect"]["claims"][0]["transactions"][0][0],
                           [t["id"] for t in result.systems.members[result.member_id]["transactions"]])
+
+    def test_only_the_committed_agent_is_exported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, out = os.path.join(tmp, "repo"), os.path.join(tmp, "out")
+            os.makedirs(repo)
+            git = lambda *a: subprocess.run(["git", "-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.com"] + list(a),
+                                            check=True, capture_output=True)
+            git("init", "-q")
+            for text, commit in (("committed", True), ("dirty", False)):
+                with open(os.path.join(repo, "chat.py"), "w") as f:
+                    f.write(text)
+                if commit:
+                    git("add", "chat.py")
+                    git("commit", "-q", "-m", "one")
+            with open(os.path.join(repo, "untracked.py"), "w") as f:
+                f.write("x")
+            sha, note = harness.checkout(repo, out, ROOT)
+            with open(os.path.join(out, "chat.py")) as f:
+                self.assertEqual(f.read(), "committed")
+            self.assertEqual(sorted(os.listdir(out)), ["chat.py"])
+            self.assertEqual(len(sha), 40)
+            self.assertIn("ignored", note)
+            self.assertEqual(harness.checkout(sha, os.path.join(tmp, "by_sha"), repo), (sha, ""))
+            with self.assertRaises(harness.SeamError):
+                harness.checkout("no-such-commit", os.path.join(tmp, "bad"), repo)
 
     def test_every_case_has_a_script_and_runs_with_the_stub_model(self):
         self.assertEqual(len(runner.load_cases()), 14)
