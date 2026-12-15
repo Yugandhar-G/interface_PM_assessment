@@ -1,0 +1,5 @@
+.claude/
+skills-lock.json
+__pycache__/
+*.pyc
+.venv/
