@@ -65,6 +65,9 @@ TOOL_FIELDS = {  # descriptions of the tool fields that agent/tools.py adds to t
 RETRY_NOTE = ("Your reply was not sent to the member ({reasons}). Write it again in {limit} words or fewer, "
               "without that wording, and call no tools.")
 
+STUCK_NOTE = ("Pick up this conversation: the assistant could not finish the member's request after two tries.",
+              "(no message)", "A card specialist is taking over.")  # the note code writes when it hands off itself
+
 def build_system_prompt(setup):
     return "\n".join([
         FLOOR, "", VOICE, "", STEPS, "",

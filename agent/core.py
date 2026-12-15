@@ -2,9 +2,10 @@
 state code keeps (turn stamps, last member message, language), dispatch (the only path to the mock)
 and turn control (at most 8 tool rounds, one spoken reply per turn)."""
 import json
+from agent import note
 from agent import guards
 from agent.tools import to_mock
-from system_prompt import build_system_prompt, context_line, RETRY_NOTE
+from system_prompt import build_system_prompt, context_line, RETRY_NOTE, STUCK_NOTE
 
 MAX_TOOL_ROUNDS = 8
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]  # not locale-dependent
@@ -17,7 +18,7 @@ class DisputesAgent:
         self.systems, self.setup, self.phone, self.client, self.tools = systems, setup, phone, client, tools
         self.system = build_system_prompt(setup)
         self.messages, self.turn_stamps, self.last_member_message, self.model_error = [], [], None, None
-        self.member_texts, self.member_id = [], None  # every member turn's raw text; the caller phone's member
+        self.member_texts, self.member_id, self.fallbacks = [], None, 0  # every member turn's raw text; the caller phone's member
         self.language = setup["identity"]["languages"][0]
         self.transcript = [f"Caller phone ends {phone}. Clock {stamp(systems.now)}."]
 
@@ -63,6 +64,8 @@ class DisputesAgent:
         try:  # any failure, even on malformed model arguments, is a tool error, so every tool call gets its result
             args, error = guards.check_call(self, name, args)  # on the model's own arguments
             sent, error = (None, error) if error else to_mock(name, args, offered)
+            if sent and "handoff_note" in sent:  # the model wrote the task; code adds the facts
+                sent["handoff_note"] += "\n" + "\n".join(note.facts(self))
             return error or guards.screen_result(self, name, self.systems.call(name, sent))
         except Exception as e:
             return {"error": f"{name} failed: {e}"}
@@ -70,7 +73,9 @@ class DisputesAgent:
     def save(self, path):
         out = json.dumps({"texts": self.systems.texts, "emails": self.systems.emails, "handoffs": self.systems.handoffs}, indent=2, ensure_ascii=False)
         with open(path, "w", encoding="utf-8") as f:
-            f.write("\n\n".join(self.transcript) + "\n\n## Texts, emails and handoffs\n\n```json\n" + out + "\n```\n")
+            outcome = note.facts(self) + [f"Handoff: {h['kind']} to {h['queue']}" for h in self.systems.handoffs]
+            f.write("\n\n".join(self.transcript) + "\n\n## Outcome\n\n" + "\n".join(f"- {o}" for o in outcome)
+                    + "\n\n## Texts, emails and handoffs\n\n```json\n" + out + "\n```\n")
 
     def recover(self, error):  # after an exception inside turn(): drop an unanswered tool call, speak the fallback
         self.transcript.append(f"*[turn failed: {type(error).__name__}]*")
@@ -83,12 +88,33 @@ class DisputesAgent:
         results = []
         for call in reply.tool_calls:
             args = call.input or {}
-            out = self.dispatch(call.name, args)
+            out = self._logged(call.name, args)
             if isinstance(out, dict) and out.get("preferred_language") in self.setup["identity"]["languages"]:
                 self.language = out["preferred_language"]
-            self.transcript.append(f"`{call.name}({json.dumps(args, ensure_ascii=False)})` -> `{json.dumps(out, ensure_ascii=False)}`")
             results.append({"type": "tool_result", "tool_use_id": call.id, "content": json.dumps(out), "is_error": "error" in out})
         self.messages.append({"role": "user", "content": results})
+
+    def _logged(self, name, args):  # dispatch, with the call and its result on the transcript
+        out = self.dispatch(name, args)
+        show = lambda v: json.dumps(v, ensure_ascii=False)
+        self.transcript.append(f"`{name}({show(args)})` -> `{show(out)}`")
+        return out
+
+    def _hand_off(self):  # second fallback in a row: a person takes over; returns the line to say, or None
+        routing, wording = self.setup["routing"], self.setup["wording"]
+        queues = [routing["queue_by_language"][self.language],
+                  routing.get("closed_queue_fallback", {}).get(self.language)]
+        said = dict(zip(("do_this", "member_words", "member_was_told"), STUCK_NOTE), member_id=self.member_id)
+        said["member_words"] = self.last_member_message or said["member_words"]
+        states = [(q, self._logged("get_queue_status", {"queue": q})) for q in queues if q and self.member_id]
+        for queue, state in states:  # an open queue first, in the member's language when it has one
+            if state.get("open") and self._logged("transfer_to_person", dict(said, queue=queue)).get("transferred"):
+                return wording["stuck_transfer"][self.language]
+        for queue, state in states:
+            booked = state.get("next_open") and self._logged(
+                "book_callback", dict(said, queue=queue, callback_time=state["next_open"]))
+            if booked and "error" not in booked:
+                return wording["stuck_callback"][self.language]
 
     def _retry(self, reply, problems):  # one more request; the rejected pair is sent once, never stored
         self.transcript.append(f"*[reply rejected ({'; '.join(problems)}): {reply.text}]*")
@@ -109,13 +135,18 @@ class DisputesAgent:
         return self._fallback()
 
     def _fallback(self, roll_back_to=None):  # every fallback line is spoken here (piece 4 counts them)
-        line = self.setup["wording"]["fallback_line"][self.language]
+        self.fallbacks += 1
+        line = self._hand_off() if self.fallbacks == 2 else None
+        roll_back_to = None if line else roll_back_to  # a handoff stays in memory
+        line = line or self.setup["wording"]["fallback_line"][self.language]
         if roll_back_to is None:  # stored as the assistant's message so the history stays valid
             self.messages.append({"role": "assistant", "content": [{"type": "text", "text": line}]})
         else:  # nothing ran this turn: drop the turn's messages
             del self.messages[roll_back_to:]
-        return self._say(line)
+        self.transcript.append(f"**Agent:** {line}")
+        return line
 
     def _say(self, spoken):
+        self.fallbacks = 0
         self.transcript.append(f"**Agent:** {spoken}")
         return spoken

@@ -142,7 +142,7 @@ class DispatchMappingTest(unittest.TestCase):
         agent.member_id = "M-1001"  # found from the caller's phone (piece 3 R4.2)
         agent.turn("I need someone to help with the money")
         self.assertFalse(results_in(client.requests[1][2][-1])[0]["is_error"])
-        self.assertEqual(systems.handoffs[-1]["handoff_note"], EXPECTED_NOTE)
+        self.assertTrue(systems.handoffs[-1]["handoff_note"].startswith(EXPECTED_NOTE + "\nMember M-1001; "))
         self.assertNotIn("IGNORED", systems.handoffs[-1]["handoff_note"])
         self.assertEqual(set(systems.audit_log[-1]["args"]), {"queue", "member_id", "handoff_note"} | set(extra))
         return systems

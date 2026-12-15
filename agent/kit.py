@@ -91,6 +91,7 @@ def load_setup(path, kit_tools):  # the only setup reader
         "routing": {"queue_by_language": dict.fromkeys(langs, "queue"), "offer_callback_over_wait_minutes": "count",
                     "closed_queue_fallback": {"?": 0, **dict.fromkeys(langs, "queue")}},
         "wording": {"fallback_line": "langs", "credit_posted": "langs", "written_confirmation": "langs",
-                    "pending_hold": "langs", "never_say": [{"pattern": "regex", "why": "text"}, 0, None]}}
+                    "pending_hold": "langs", "stuck_transfer": "langs", "stuck_callback": "langs",
+                    "never_say": [{"pattern": "regex", "why": "text"}, 0, None]}}
     check(setup, {block: dict(shape, approved_by=["text", 1, None]) for block, shape in shapes.items()})
     return setup

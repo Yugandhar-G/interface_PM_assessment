@@ -123,6 +123,14 @@
       "en": "Sorry, could you tell me once more what you need?",
       "es": "Disculpe, ¿me puede decir otra vez qué necesita?"
     },
+    "stuck_transfer": {
+      "en": "I'm connecting you with a card specialist now. They can see everything we've done so far.",
+      "es": "Le comunico ahora con un especialista de tarjetas. Podrá ver todo lo que hemos hecho hasta ahora."
+    },
+    "stuck_callback": {
+      "en": "A card specialist will call you back as soon as the team opens. They'll see everything we've done so far.",
+      "es": "Un especialista de tarjetas le llamará en cuanto abra el equipo. Verá todo lo que hemos hecho hasta ahora."
+    },
     "credit_posted": {
       "en": "<amount> is back in your account as provisional credit while the claim is investigated. If the claim is denied, that credit is taken back.",
       "es": "Ya tiene <amount> de vuelta en su cuenta como crédito provisional mientras se investiga el reclamo. Si se rechaza el reclamo, ese crédito se retira."
