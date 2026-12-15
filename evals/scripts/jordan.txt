@@ -1,4 +1,5 @@
 # Stolen wallet, two charges, rent due. The member answers what is asked and volunteers nothing.
+# Order: the lock offer is answered right after the claim is filed, then the new card, then the checklist.
 #@notice
 #@answer has_card
 My wallet was stolen Saturday night and there are two charges on my card that aren't mine.
@@ -6,7 +7,7 @@ My wallet was stolen Saturday night and there are two charges on my card that ar
 #@answer recognized_after_details
 No, I don't recognize either one.
 Yes, lock the card.
-No, I don't have it. It was in the wallet.
+Yes, mail me a new card. The old one was in the stolen wallet.
 #@answer last_used
 Saturday around noon at Riverbend Pizza Co. in Cedar Rapids.
 #@answer others_with_access
@@ -14,5 +15,5 @@ Nobody else uses it or knows the PIN.
 #@answer other_unrecognized_last_60_days
 No other charges look wrong.
 Rent is due this week. Is there any way to get the money sooner?
-Yes, connect me now.
+Yes, connect me now. I'll hold.
 That's all, thanks.
