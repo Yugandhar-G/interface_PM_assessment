@@ -6,5 +6,5 @@ __pycache__/
 
 # software factory
 /.worktrees/
-/.factory/jobs/
+/.factory/
 evals/results/
