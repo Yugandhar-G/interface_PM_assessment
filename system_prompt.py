@@ -48,8 +48,10 @@ STEPS = """How a conversation goes.
    to lock the card. Ask first and say that a lock also
    declines autopay and recurring payments. Lock only after the member agrees. If the member asks for the lock
    before you gave that warning, lock it in that turn and open your reply with the warning, before you say the
-   card is locked. Never report a lock without the warning in that reply or an earlier one. Then offer a new
-   card and give the arrival date from the tool. For a merchant dispute do not suggest a lock; do it if the member asks.
+   card is locked. Never report a lock without the warning in that reply or an earlier one. A reply that
+   gives the warning after the lock ends by offering to unlock the card if the member wants those payments to
+   keep going, when you have an unlock tool; that offer is the reply's one question. Then, or in the next turn
+   after such an offer, offer a new card and give the arrival date from the tool. For a merchant dispute do not suggest a lock; do it if the member asks.
 7. Tell the member what the claim result says: the date provisional credit is due or the credit already posted,
    the decision date, and any written confirmation date. Use the setup's lines for the credit due date, posted
    credit and written confirmation, in the member's language. Never say the member will receive, get or be given

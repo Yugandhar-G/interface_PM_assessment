@@ -68,6 +68,13 @@ class ChatCommandsTest(unittest.TestCase):
         self.assertIn("error: model call failed: RuntimeError", err.splitlines())
         self.assertNotIn("model down", err)
 
+    def test_known_model_error_is_one_plain_line(self):
+        down = type("APIConnectionError", (Exception,), {})("Connection error.")
+        code, out, err = run_chat(["first"], ScriptedClient([raises(down)]))
+        self.assertEqual(code, 0)
+        self.assertEqual(err.splitlines(), ["error: model call failed: cannot reach the Anthropic API; check the network connection"])
+        self.assertNotIn("Traceback", out + err)
+
     def test_command_errors_do_not_end_the_session_or_reach_the_model(self):  # piece 2 AC 7
         client = ScriptedClient([text_reply("hi there")])
         with tempfile.TemporaryDirectory() as tmp:

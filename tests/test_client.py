@@ -2,7 +2,7 @@ import types
 import unittest
 
 import helpers  # noqa: F401  (puts the project root on sys.path)
-from agent.client import AnthropicClient, ToolCall
+from agent.client import MODEL, AnthropicClient, ToolCall, explain
 from fakes import ScriptedClient, text_reply
 
 
@@ -13,6 +13,39 @@ class StubMessages:
     def create(self, **kwargs):
         self.calls.append(kwargs)
         return self.response
+
+
+def error(name, text="", base=Exception):  # an exception of the SDK's class name, without the SDK
+    return type(name, (base,), {})(text)
+
+
+class ExplainTest(unittest.TestCase):  # one plain line per failure the operator can fix
+    def test_no_auth_found(self):
+        e = TypeError("Could not resolve authentication method. Expected one of api_key, auth_token, or credentials to be set.")
+        self.assertEqual(explain(e), "no API key or login found; run `ant auth login` or set ANTHROPIC_API_KEY")
+        self.assertEqual(explain(error("CredentialsError")), explain(e))
+
+    def test_invalid_key(self):
+        self.assertEqual(explain(error("AuthenticationError", "Error code: 401 - invalid x-api-key")),
+                         "the API key or login was rejected; run `ant auth login` or set a valid ANTHROPIC_API_KEY")
+
+    def test_usage_limit_says_when_access_returns(self):
+        e = error("BadRequestError", "Error code: 400 - {'message': 'You have reached your specified API usage limits. "
+                  "You will regain access on 2027-01-01 at 00:00 UTC.'}")
+        self.assertEqual(explain(e), "API usage limit reached; access returns on 2027-01-01 at 00:00 UTC")
+        self.assertEqual(explain(error("EnforcedSpendLimitReachedError")), "API usage limit reached; raise it in the Console")
+
+    def test_model_not_found(self):
+        self.assertEqual(explain(error("NotFoundError", "Error code: 404 - model: x")),
+                         f"model {MODEL} was not found for this account")
+
+    def test_network_down(self):
+        timeout = type("APITimeoutError", (type(error("APIConnectionError")),), {})("Request timed out.")
+        for e in (error("APIConnectionError", "Connection error."), timeout):
+            self.assertEqual(explain(e), "cannot reach the Anthropic API; check the network connection")
+
+    def test_other_errors_are_only_their_class_name(self):
+        self.assertEqual(explain(RuntimeError("secret detail")), "RuntimeError")
 
 
 class AnthropicClientTest(unittest.TestCase):

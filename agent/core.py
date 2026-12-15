@@ -4,6 +4,7 @@ and turn control (at most 8 tool rounds, one spoken reply per turn)."""
 import json
 from agent import note
 from agent import guards
+from agent.client import explain
 from agent.tools import to_mock
 from system_prompt import build_system_prompt, context_line, RETRY_NOTE, STUCK_NOTE
 
@@ -35,7 +36,7 @@ class DisputesAgent:
             try:
                 reply = self.client.complete(self.system, self.tools, self.messages)
             except Exception as e:
-                self.model_error = type(e).__name__
+                self.model_error = explain(e)
                 self.transcript.append(f"*[model call failed: {self.model_error}]*")
                 return self._fallback(None if rounds else turn_start)  # tools ran: keep their results
             if reply.stop_reason == "refusal":
@@ -125,7 +126,7 @@ class DisputesAgent:
             again = self.client.complete(self.system, self.tools, self.messages + [
                 {"role": "assistant", "content": reply.content}, {"role": "user", "content": note}])
         except Exception as e:
-            again, self.model_error = None, type(e).__name__
+            again, self.model_error = None, explain(e)
         text, calls = getattr(again, "text", ""), getattr(again, "tool_calls", [])
         problems = ["refusal"] * (getattr(again, "stop_reason", "") == "refusal") + ["tool call"] * bool(calls)
         short = guards.trim(text, limit) if text and not problems else ""  # retry still too long: cut, keeping the question
