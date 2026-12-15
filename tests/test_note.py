@@ -80,6 +80,7 @@ class TrimTest(unittest.TestCase):
         self.assertEqual(trim(offer, 28), offer.replace("The wait is twelve minutes. ", ""))  # the offer the question is about stays
         self.assertEqual(trim("Is " + "this " * 50 + "ok?", 40), "")
         self.assertEqual(trim("Short one?", 40), "Short one?")
+        self.assertEqual(trim("One two. Three four. Five?", 40), "One two. Three four. Five?")  # a text that fits is never cut
 
     def test_a_retry_that_fits_is_spoken_whole(self):
         agent, _, _ = make_agent([LONG, text_reply("Your claim is filed. Anything else?")])

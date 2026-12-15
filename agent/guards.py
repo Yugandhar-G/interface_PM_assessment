@@ -13,6 +13,8 @@ def reply_problems(text, setup):  # reasons a final reply may not be spoken; [] 
 
 def trim(text, limit):  # drop the one shortest middle sentence that makes it fit, else keep leading sentences; a closing question always stays
     sentences = re.split(r"(?<=[.?!])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])", text.strip())
+    if len(text.split()) <= limit:
+        return text.strip()
     middle = range(1, len(sentences) - sentences[-1].endswith("?"))  # never the first sentence (what was done) or the question
     for i in sorted(middle, key=lambda i: len(sentences[i].split())):
         rest = sentences[:i] + sentences[i + 1:]
