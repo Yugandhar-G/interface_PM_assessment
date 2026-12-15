@@ -65,6 +65,58 @@ class NoScenarioDataTest(unittest.TestCase):
         self.assertEqual(hits, [])
 
 
+FACT_KEYS = {"hours", "wait_minutes", "holidays", "timezone", "auto_provisional_credit", "requires_written_confirmation",
+             "max_amount", "over_amount", "min_account_age_days", "arrives_by", "next_open", "due"}
+
+
+def setup_strings(value, path=""):
+    """(path, string) for every string value in a setup, skipping identity.name and approved_by entries."""
+    if isinstance(value, dict):
+        for key, v in value.items():
+            if key != "approved_by" and f"{path}.{key}" != ".identity.name":
+                yield from setup_strings(v, f"{path}.{key}")
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            yield from setup_strings(v, f"{path}[{i}]")
+    elif isinstance(value, str):
+        yield path, value
+
+
+def setup_keys(value):
+    if isinstance(value, dict):
+        for key, v in value.items():
+            yield key
+            yield from setup_keys(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from setup_keys(v)
+
+
+class LayerTest(unittest.TestCase):
+    def test_setup_holds_policy_not_system_facts(self):  # piece 2 AC 18
+        values = forbidden()
+        paths = glob.glob(os.path.join(ROOT, "setup", "*.json"))
+        self.assertTrue(paths)
+        for path in paths:
+            setup = json.loads(read(path))
+            name = setup["identity"]["name"]
+            people = [a.split(",")[0] for block in setup.values() for a in block.get("approved_by", [])]
+            self.assertIn("Grace Holloway", people)
+            walked = list(setup_strings(setup))
+            self.assertGreater(len(walked), 50)
+            for where, text in walked:
+                for value, case_sensitive in values:
+                    pattern = r"(?<!\w)" + re.escape(value) + r"(?!\w)"
+                    self.assertIsNone(re.search(pattern, text, 0 if case_sensitive else re.IGNORECASE), (where, value))
+                for word in (name, name.split()[0]):
+                    self.assertNotIn(word.lower(), text.lower(), where)
+                for person in people:
+                    self.assertNotIn(person, text, where)
+                self.assertIsNone(re.search(r"\d{1,2}:\d{2}", text), where)
+                self.assertIsNone(re.search(r"\d+ business days?", text, re.IGNORECASE), where)
+            self.assertEqual(FACT_KEYS & set(setup_keys(setup)), set())
+
+
 class PromptTextLocationTest(unittest.TestCase):
     def test_prompt_text_lives_in_system_prompt(self):  # AC 21
         core = read(os.path.join(ROOT, "agent", "core.py"))

@@ -1,0 +1,74 @@
+{
+  "identity": {
+    "name": "Larkspur Community Credit Union",
+    "languages": ["en"],
+    "greeting": {"en": "Hello, this is card help. Tell me what happened with your card."},
+    "approved_by": ["Dana Whitfield, chief operating officer"]
+  },
+  "voice": {
+    "max_words_per_turn": 30,
+    "approved_by": ["Dana Whitfield, chief operating officer"]
+  },
+  "behaviors": {
+    "lock_card": true,
+    "unlock_card": true,
+    "reissue_card": false,
+    "file_unauthorized": true,
+    "file_duplicate_or_wrong_amount": true,
+    "file_merchant_dispute": false,
+    "update_claim": true,
+    "withdraw_claim": true,
+    "send_text": false,
+    "send_email": true,
+    "accept_earlier_notice": true,
+    "approved_by": ["Marcus Lindqvist, compliance manager"]
+  },
+  "checklist": {
+    "unauthorized": {
+      "has_card": {"en": "Is the card with you right now?"},
+      "last_used": {"en": "When did you last use the card, and where?"},
+      "others_with_access": {"en": "We ask every member this: can anyone else use this card or know its PIN?"},
+      "recognized_after_details": {"en": "With those merchant details, do you recognize the charge?"},
+      "other_unrecognized_last_60_days": {"en": "Any other charges in the last 60 days you don't recognize?"}
+    },
+    "duplicate_or_wrong_amount": {
+      "what_happened": {"en": "Tell me what went wrong with the amount."}
+    },
+    "merchant_dispute": {
+      "what_happened": {"en": "Tell me what went wrong with the purchase."},
+      "contacted_merchant": {"en": "Have you asked the merchant to fix it?"}
+    },
+    "approved_by": ["Renee Okafor, card disputes lead", "Marcus Lindqvist, compliance manager"]
+  },
+  "merchant_dispute": {
+    "contact_merchant_first": true,
+    "ask_first_line": {"en": "Please ask the merchant to fix it first. If they won't, call us back and we'll open a dispute."},
+    "approved_by": ["Renee Okafor, card disputes lead"]
+  },
+  "person_only_jobs": {
+    "jobs": [
+      {
+        "id": "fee_refund",
+        "when": "The member asks to have a card fee refunded.",
+        "member_line": {"en": "A member services rep can review that fee with you."}
+      }
+    ],
+    "approved_by": ["Dana Whitfield, chief operating officer"]
+  },
+  "routing": {
+    "queue_by_language": {"en": "general"},
+    "closed_queue_fallback": {},
+    "offer_callback_over_wait_minutes": 5,
+    "approved_by": ["Dana Whitfield, chief operating officer"]
+  },
+  "wording": {
+    "fallback_line": {"en": "Sorry, I missed that. What do you need help with?"},
+    "credit_posted": {"en": "<amount> is in your account as provisional credit while we look into it."},
+    "written_confirmation": {"en": "Please confirm the claim in writing by <date>. A form is on its way."},
+    "pending_hold": {"en": "That is a pending hold, not a charge yet. It should drop off soon."},
+    "never_say": [
+      {"pattern": "\\bguarantee\\w*", "why": "no promises"}
+    ],
+    "approved_by": ["Marcus Lindqvist, compliance manager"]
+  }
+}

@@ -1,58 +1,89 @@
-"""Terminal chat with the disputes agent. Commands: /time <ISO>, /log, /out, /save <file.md>, /quit."""
-import argparse, itertools, json, os, sys
+"""Terminal chat with the disputes agent. A line starting with / is an operator command, never member speech."""
+import argparse, json, os, sys
 from agent.client import AnthropicClient
-from agent.core import DisputesAgent
+from agent.core import DisputesAgent, stamp
 from agent.kit import KitError, SetupError, load_setup, load_systems, load_tools
+from agent.tools import tools_for, unswitched
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+COMMANDS = "/time <YYYY-MM-DDTHH:MM>, /log, /out, /save <file.md>, /quit"
+EPILOG = (f"Chat commands (for the operator, never sent to the model): {COMMANDS}. /exit or Ctrl-D also quits.\n"
+          "The model call needs ANTHROPIC_API_KEY set, or a login with `ant auth login`.")
+
+def ask(prompt):  # one typed line; None at Ctrl-D, which ends the chat the way /quit does
+    try:
+        return input(prompt).strip()
+    except EOFError:
+        return None
 
 def lines(script):  # (text, from_script) pairs; a script skips blank and # lines
     if script:
         with open(script, encoding="utf-8") as f:
             return [(s, True) for s in map(str.strip, f) if s and not s.startswith("#")]
-    return ((input("member> ").strip(), False) for _ in itertools.count())
+    return ((text, False) for text in iter(lambda: ask("member> "), None))
+
+def command(text, agent, systems):  # runs one operator command; raises ValueError or OSError when it cannot
+    name, arg = (text.split(None, 1) + [""])[:2]
+    if name not in ("/time", "/log", "/out", "/save") or name in ("/time", "/save") and not arg:
+        raise ValueError(f"unknown command or missing argument: {text}; known commands: {COMMANDS}")
+    if name == "/time":
+        systems.set_now(arg)
+        print("clock:", systems.now.isoformat())
+        agent.transcript.append(f"*[clock set to {stamp(systems.now)}]*")
+    elif name == "/save":
+        agent.save(arg)
+        print("saved", arg)
+    else:
+        out = {"texts": systems.texts, "emails": systems.emails, "handoffs": systems.handoffs}
+        print(json.dumps(systems.audit_log if name == "/log" else out, indent=2, ensure_ascii=False))
 
 def main(argv=None, client=None):
-    p = argparse.ArgumentParser(description="Card disputes agent, terminal chat.")
+    p = argparse.ArgumentParser(description=__doc__, epilog=EPILOG,
+                                formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--kit", default=HERE, help="folder holding mock/ and data/ (default: this folder)")
-    p.add_argument("--setup", default=os.path.join(HERE, "setup", "copperline.json"), help="credit union setup JSON")
+    p.add_argument("--setup", default=os.path.join(HERE, "setup", "copperline.json"),
+                   help="credit union setup JSON (default: %(default)s)")
     p.add_argument("--phone", help="last 4 digits of the calling phone (asked if missing)")
     p.add_argument("--now", help="start the mock clock at this ISO time")
     p.add_argument("--script", help="file of member lines and /commands to replay")
     args = p.parse_args(argv)
     try:
-        setup = load_setup(args.setup)
-        systems = load_systems(args.kit, args.now)
-        tools = load_tools(args.kit)  # the one place the offered tool list is built
-        client = client or AnthropicClient()
+        systems, kit_tools = load_systems(args.kit), load_tools(args.kit)
+        setup = load_setup(args.setup, kit_tools)
     except (SetupError, KitError) as e:
         print(e, file=sys.stderr)
         return 1
+    try:
+        if args.now:
+            systems.set_now(args.now)
+    except ValueError as e:
+        print(f"error: --now {args.now} is not an ISO time ({e})", file=sys.stderr)
+        return 1
+    try:
+        client = client or AnthropicClient()
     except ImportError:
         print("The anthropic package is missing. Run: pip install -U anthropic", file=sys.stderr)
         return 1
-    phone = args.phone or input("Which phone is calling? (last 4 digits): ").strip()
-    agent = DisputesAgent(systems, setup, phone, client, tools)
+    if unswitched(kit_tools):
+        print("note: not offered (no behaviors switch):", ", ".join(unswitched(kit_tools)), file=sys.stderr)
+    phone = args.phone or ask("Which phone is calling? (last 4 digits): ")
+    if phone is None:
+        return 0
+    agent = DisputesAgent(systems, setup, phone, client, tools_for(setup, kit_tools))
     for text, from_script in lines(args.script):
         if text in ("/quit", "/exit"):
             break
-        elif text.startswith("/time "):
-            systems.set_now(text.split(" ", 1)[1])
-            print("clock:", systems.now.isoformat())
-        elif text == "/log":
-            print(json.dumps(systems.audit_log, indent=2, ensure_ascii=False))
-        elif text == "/out":
-            print(json.dumps({"texts": systems.texts, "emails": systems.emails, "handoffs": systems.handoffs}, indent=2, ensure_ascii=False))
-        elif text.startswith("/save "):
-            agent.save(text.split(" ", 1)[1])
-            print("saved", text.split(" ", 1)[1])
+        if text.startswith("/"):
+            try:
+                command(text, agent, systems)
+            except (ValueError, OSError) as e:  # an operator typo never ends the chat or reaches the model
+                print(f"error: {e}", file=sys.stderr)
         elif text:
             if from_script:
                 print("member>", text)
-            try:
-                print("agent>", agent.turn(text))
-            except Exception as e:
-                print(f"error: {e}", file=sys.stderr)
+            print("agent>", agent.turn(text))  # a failed model call still gives one reply, the fallback line
+            if agent.model_error:
+                print(f"error: model call failed: {agent.model_error}", file=sys.stderr)
     return 0
 
 if __name__ == "__main__":

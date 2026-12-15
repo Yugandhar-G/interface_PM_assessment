@@ -2,29 +2,27 @@
 state code keeps (turn stamps, last member message, language), dispatch (the only path to the mock)
 and turn control (at most 8 tool rounds, one spoken reply per turn)."""
 import json
+from agent.tools import to_mock
 from system_prompt import build_system_prompt, context_line
 
 MAX_TOOL_ROUNDS = 8
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]  # not locale-dependent
 
 def stamp(moment):
-    return f"{WEEKDAYS[moment.weekday()]} {moment.isoformat()}"  # Monday 2026-08-24T07:05:00-05:00
+    return f"{WEEKDAYS[moment.weekday()]} {moment.isoformat()}"  # <Weekday> <ISO time>
 
 class DisputesAgent:
     def __init__(self, systems, setup, phone, client, tools):
         self.systems, self.setup, self.phone, self.client, self.tools = systems, setup, phone, client, tools
         self.system = build_system_prompt(setup)
-        self.messages, self.turn_stamps, self.last_member_message = [], [], None
+        self.messages, self.turn_stamps, self.last_member_message, self.model_error = [], [], None, None
         self.language = setup["identity"]["languages"][0]
         self.transcript = [f"Caller phone ends {phone}. Clock {stamp(systems.now)}.", ""]
-
-    def fallback_line(self):
-        return self.setup["wording"]["fallback_line"][self.language]
 
     def turn(self, text):  # one member turn; returns the one reply the member hears
         now = stamp(self.systems.now)
         self.turn_stamps.append(now)
-        self.last_member_message = text
+        self.last_member_message, self.model_error = text, None  # model_error: a failed call's class, for the operator
         self.transcript.append(f"**Member:** {text}")
         turn_start, rounds = len(self.messages), 0
         self.messages.append({"role": "user", "content": context_line(self.phone, now) + "\n" + text})
@@ -32,39 +30,36 @@ class DisputesAgent:
             try:
                 reply = self.client.complete(self.system, self.tools, self.messages)
             except Exception as e:
-                self.transcript.append(f"*[model call failed: {type(e).__name__}]*")
-                if rounds:  # tools ran: keep their results so nothing is done twice
-                    return self._end_on_fallback()
-                del self.messages[turn_start:]
-                raise
+                self.model_error = type(e).__name__
+                self.transcript.append(f"*[model call failed: {self.model_error}]*")
+                return self._fallback(None if rounds else turn_start)  # tools ran: keep their results
             if reply.stop_reason == "refusal":
                 self.transcript.append("*[model declined this turn]*")
-                if rounds:
-                    return self._end_on_fallback()
-                del self.messages[turn_start:]
-                return self._say(self.fallback_line())
+                return self._fallback(None if rounds else turn_start)
             if not reply.tool_calls:
-                spoken = self.spoken_text(reply)  # an empty assistant message is invalid, so store what was said
-                self.messages.append({"role": "assistant", "content": reply.content if reply.text else [{"type": "text", "text": spoken}]})
-                return self._say(spoken)
+                if not reply.text:  # an empty assistant message is invalid, so the fallback is stored instead
+                    return self._fallback()
+                self.messages.append({"role": "assistant", "content": reply.content})
+                return self._say(reply.text)
             if reply.text:
                 self.transcript.append(f"*[not spoken: {reply.text}]*")
             if rounds == MAX_TOOL_ROUNDS:
                 self.transcript.append(f"*[tool-round cap reached; not run: {', '.join(c.name for c in reply.tool_calls)}]*")
-                return self._end_on_fallback()
+                return self._fallback()
             self._run_tools(reply)
             rounds += 1
 
     def dispatch(self, name, args):  # the only path to the mock; every problem comes back as {"error": ...}
-        if name not in [t["name"] for t in self.tools]:
+        offered = next((t for t in self.tools if t["name"] == name), None)
+        if offered is None:
             return {"error": f"tool {name} is not available"}
+        sent, error = to_mock(name, args, offered)  # piece 3 guards go before this, on the model's own arguments
+        if error:
+            return error
         try:
-            return self.systems.call(name, args)
+            return self.systems.call(name, sent)
         except Exception as e:
             return {"error": f"{name} failed: {e}"}
-
-    def spoken_text(self, reply):  # chooses what the member hears from a final reply
-        return reply.text or self.fallback_line()
 
     def save(self, path):
         out = json.dumps({"texts": self.systems.texts, "emails": self.systems.emails, "handoffs": self.systems.handoffs}, indent=2, ensure_ascii=False)
@@ -83,9 +78,13 @@ class DisputesAgent:
             results.append({"type": "tool_result", "tool_use_id": call.id, "content": json.dumps(out), "is_error": "error" in out})
         self.messages.append({"role": "user", "content": results})
 
-    def _end_on_fallback(self):  # stored as the assistant's message so the history stays valid
-        self.messages.append({"role": "assistant", "content": [{"type": "text", "text": self.fallback_line()}]})
-        return self._say(self.fallback_line())
+    def _fallback(self, roll_back_to=None):  # every fallback line is spoken here (piece 4 counts them)
+        line = self.setup["wording"]["fallback_line"][self.language]
+        if roll_back_to is None:  # stored as the assistant's message so the history stays valid
+            self.messages.append({"role": "assistant", "content": [{"type": "text", "text": line}]})
+        else:  # nothing ran this turn: drop the turn's messages
+            del self.messages[roll_back_to:]
+        return self._say(line)
 
     def _say(self, spoken):
         self.transcript.append(f"**Agent:** {spoken}")

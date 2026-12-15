@@ -178,14 +178,27 @@ class TurnControlTest(unittest.TestCase):
         agent = self.check_tool_results_kept(raises(ConnectionError("network down")))
         self.assertIn("*[model call failed: ConnectionError]*", agent.transcript)
 
-    def test_exception_with_no_tool_run_rolls_back_and_reraises(self):  # AC 14
-        agent, _, _ = make_agent([text_reply("one"), raises(ValueError("bad"))])
+    def test_exception_with_no_tool_run_rolls_back_and_speaks_the_fallback(self):  # piece 2 AC 11
+        agent, _, client = make_agent([text_reply("one"), raises(ConnectionError("network down")), text_reply("three")])
         agent.turn("first")
         before = copy.deepcopy(agent.messages)
-        with self.assertRaises(ValueError):
-            agent.turn("second")
+        self.assertEqual(agent.turn("second"), FALLBACK["en"])
         self.assertEqual(agent.messages, before)
-        self.assertIn("*[model call failed: ValueError]*", agent.transcript)
+        self.assertEqual(agent.model_error, "ConnectionError")
+        self.assertEqual(agent.transcript[-2:], ["*[model call failed: ConnectionError]*", f"**Agent:** {FALLBACK['en']}"])
+        agent.turn("third")
+        self.assertIsNone(agent.model_error)
+        self.assertNotIn("second", json.dumps(client.requests[2][2]))
+        self.assertEqual(client.requests[2][2][:len(before)], before)
+        assert_valid_history(self, agent.messages)
+
+    def test_exception_with_no_tool_run_speaks_the_member_language(self):  # piece 2 AC 11
+        agent, _, _ = make_agent([tool_reply([("find_member_by_phone", {"phone_last4": "6032"})]), text_reply("hola"),
+                                  raises(ConnectionError("down"))], phone="6032")
+        agent.turn("hola")
+        self.assertEqual(agent.language, "es")
+        self.assertEqual(agent.turn("otra vez"), FALLBACK["es"])
+        assert_valid_history(self, agent.messages)
 
 
 class LanguageTest(unittest.TestCase):
