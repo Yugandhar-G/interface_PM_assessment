@@ -120,7 +120,7 @@ class DisputesAgent:
     def _retry(self, reply, problems):  # one more request; the rejected pair is sent once, never stored
         self.transcript.append(f"*[reply rejected ({'; '.join(problems)}): {reply.text}]*")
         limit = self.setup["voice"]["max_words_per_turn"]
-        note = RETRY_NOTE.format(reasons="; ".join(problems), target=limit * 3 // 4)
+        note = RETRY_NOTE.format(reasons="; ".join(problems), limit=limit)
         try:
             again = self.client.complete(self.system, self.tools, self.messages + [
                 {"role": "assistant", "content": reply.content}, {"role": "user", "content": note}])
@@ -128,7 +128,7 @@ class DisputesAgent:
             again, self.model_error = None, type(e).__name__
         text, calls = getattr(again, "text", ""), getattr(again, "tool_calls", [])
         problems = ["refusal"] * (getattr(again, "stop_reason", "") == "refusal") + ["tool call"] * bool(calls)
-        short = guards.trim(text, limit) if text and not problems else ""  # still too long: whole sentences that fit
+        short = guards.trim(text, limit) if text and not problems else ""  # retry still too long: cut, keeping the question
         if short and not guards.reply_problems(short, self.setup):  # a retry's tool calls are never run
             if short != text:
                 self.transcript.append(f"*[retry trimmed to {limit} words; full text: {text}]*")

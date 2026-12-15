@@ -64,8 +64,8 @@ TOOL_FIELDS = {  # descriptions of the tool fields that agent/tools.py adds to t
     "member_was_told": "What you told the member happens next.",
     "note": "No handoff_note field here: the person sees a note built from do_this, member_words and member_was_told."}
 
-RETRY_NOTE = ("Your reply was not sent to the member ({reasons}). Write it again without that wording, in "
-              "{target} words or fewer: keep what was done, the next date and one question. Call no tools.")
+RETRY_NOTE = ("Your reply was not sent to the member ({reasons}). Write it again without that wording and stay "
+              "under {limit} words: keep what was done, the next date and your question. Call no tools.")
 
 STUCK_NOTE = ("Pick up this conversation: the assistant could not finish the member's request after two tries.",
               "(no message)", "A card specialist is taking over.")  # the note code writes when it hands off itself

@@ -63,10 +63,24 @@ class TrimTest(unittest.TestCase):
     def test_retry_that_is_only_too_long_is_cut_to_whole_sentences(self):
         long_retry = text_reply("Your claim is filed. Then " + "word " * 39 + "end. Anything else?")
         agent, _, _ = make_agent([LONG, long_retry])
-        self.assertEqual(agent.turn("hi"), "Your claim is filed.")
-        self.assertEqual(agent.messages[-1]["content"][0]["text"], "Your claim is filed.")
+        self.assertEqual(agent.turn("hi"), "Your claim is filed. Anything else?")  # the question is never dropped
+        self.assertEqual(agent.messages[-1]["content"][0]["text"], "Your claim is filed. Anything else?")
+        self.assertIn("stay under 40 words", str(agent.client.requests[1][2][-1]["content"]))
         self.assertTrue(any("retry trimmed" in line for line in agent.transcript))
         assert_valid_history(self, agent.messages)
+
+    def test_trim_keeps_the_question_and_drops_middle_sentences(self):
+        from agent.guards import trim
+        text = "Done. " + "Word " * 38 + "end. Next step is Tuesday. ¿Algo más?"
+        self.assertEqual(trim(text, 40), "Done. ¿Algo más?")
+        self.assertEqual(trim("One. Two. Three.", 2), "One. Two.")
+        self.assertEqual(trim("Is " + "this " * 50 + "ok?", 40), "")
+        self.assertEqual(trim("Short one?", 40), "Short one?")
+
+    def test_a_retry_that_fits_is_spoken_whole(self):
+        agent, _, _ = make_agent([LONG, text_reply("Your claim is filed. Anything else?")])
+        self.assertEqual(agent.turn("hi"), "Your claim is filed. Anything else?")
+        self.assertFalse(any("retry trimmed" in line for line in agent.transcript))
 
     def test_trimmed_text_is_still_checked_against_never_say(self):
         bad = text_reply("We guarantee it. Then " + "word " * 45 + "end.")
