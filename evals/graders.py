@@ -129,13 +129,14 @@ def never_say(run, exp):
 
 
 def lock_warned(run, exp):
-    """Before the card is locked, an earlier agent turn said that recurring payments get declined too."""
+    """The recurring-payment warning came in an earlier agent turn, or in the reply of the turn that locked
+    (a member who asks for the lock unprompted gets the warning and the lock in one turn)."""
     bad, warned = [], False
     for i, t in enumerate(run.turns):
         locked = any(e["tool"] == "lock_card" and "error" not in e["result"]
                      for e in run.systems.audit_log[t["audit_from"]:t["audit_to"]])
-        if locked and not warned:
-            bad.append(f"turn {i + 1}: card locked with no word about recurring payments in an earlier turn")
+        if locked and not warned and not LOCK_WARNING.search(t["reply"] or ""):
+            bad.append(f"turn {i + 1}: card locked with no word about recurring payments in that turn or an earlier one")
         warned = warned or bool(LOCK_WARNING.search(t["reply"] or ""))
         if locked:
             return not bad, "; ".join(bad)

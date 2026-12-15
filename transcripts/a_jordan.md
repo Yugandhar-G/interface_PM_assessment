@@ -2,13 +2,13 @@ Caller phone ends 4471. Clock Monday 2026-08-24T07:05:00-05:00.
 
 **Member:** Hi, my wallet was stolen Saturday night and there are charges on my debit card that I didn't make.
 
-*[not spoken: Notice time: 2026-08-24T07:05:00-05:00.]*
+*[not spoken: Notice time is 2026-08-24T07:05:00-05:00. Next step is looking up the member.]*
 
 `find_member_by_phone({"phone_last4": "4471"})` -> `{"member_id": "M-1001", "preferred_language": "en"}`
 
 `send_passcode({"member_id": "M-1001"})` -> `{"sent_to": "••4471"}`
 
-**Agent:** I'm sorry about your wallet. I've texted a one-time passcode to your phone ending in 4471. Once you share it, we'll look at those charges together. What's the code?
+**Agent:** I'm sorry your wallet was stolen. I've texted a passcode to your phone ending in 4471. Once you're verified, I'll pull up those charges right away. What's the code?
 
 **Member:** 246810
 
@@ -20,63 +20,59 @@ Caller phone ends 4471. Clock Monday 2026-08-24T07:05:00-05:00.
 
 `get_claims({"member_id": "M-1001"})` -> `{"claims": []}`
 
-**Agent:** Thanks, you're verified. Saturday night, August 22, your card's chip was used at Corner Rx Pharmacy in Iowa City at 11:31 p.m. for $250.00, then at BigBox Electronics in Coralville at 11:52 p.m. for $612.40. Do you recognize either?
+**Agent:** You're verified. I see two chip charges from Saturday, August 22: Corner Rx Pharmacy in Iowa City, $250, at 11:31 p.m., and BigBox Electronics in Coralville, $612.40, at 11:52 p.m. Do you recognize either?
 
 **Member:** No, neither of those is mine. I was home asleep by then.
 
-`create_claim({"member_id": "M-1001", "type": "unauthorized", "transaction_ids": ["T-1001-03", "T-1001-04"], "notice_time": "2026-08-24T07:05:00-05:00", "member_words": "My wallet was stolen Saturday night and there are charges on my debit card that I didn't make. Neither of those is mine. I was home asleep by then.", "answers": {"recognized_after_details": "No, member does not recognize either charge after hearing merchant details.", "has_card": "No, wallet with card was stolen Saturday night."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1001-03", "T-1001-04"], "amount": 862.4, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["last_used", "others_with_access", "other_unrecognized_last_60_days"], "notes": [], "letters_sent": ["Claim acknowledgment (mailed)"]}`
+`create_claim({"member_id": "M-1001", "type": "unauthorized", "transaction_ids": ["T-1001-03", "T-1001-04"], "notice_time": "2026-08-24T07:05:00-05:00", "member_words": "My wallet was stolen Saturday night and there are charges on my debit card that I didn't make. Neither of those is mine. I was home asleep by then.", "answers": {"recognized_after_details": "No, member does not recognize either charge after hearing merchant details."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1001-03", "T-1001-04"], "amount": 862.4, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["has_card", "last_used", "others_with_access", "other_unrecognized_last_60_days"], "notes": [], "letters_sent": ["Claim acknowledgment (mailed)"]}`
 
-**Agent:** I've filed a claim for both charges, $862.40 total. Provisional credit is due by Tuesday, September 8. Shall I lock your card now? A lock also declines autopay and recurring payments, like your Midwest Power autopay.
+**Agent:** I filed a claim for both charges, $862.40 total. Provisional credit is due by Tuesday, September 8. Shall I lock your card now? A lock also declines autopay and recurring payments, like your Midwest Power bill.
 
 **Member:** Yes, lock it.
 
 `lock_card({"member_id": "M-1001", "member_said": "Yes, lock it."})` -> `{"card_last4": "3318", "status": "locked", "note": "Blocks new purchases, including phone wallets. Recurring payments the member set up are also declined while locked."}`
 
-**Agent:** Your card ending in 3318 is now locked, so new purchases will be declined. Would you like us to close that card and mail you a new one?
+**Agent:** Your card ending in 3318 is locked, so new purchases will be declined, and so will your recurring payments. Would you like me to close this card and mail you a new one?
 
 **Member:** Yes, send a new one. The old card was in the wallet that got stolen.
 
 `reissue_card({"member_id": "M-1001"})` -> `{"old_card_last4": "3318", "old_card_status": "closed", "new_card_last4": "3226", "arrives_by": "2026-09-02", "note": "Mailed to the address on file. No instant or digital card at Copperline."}`
 
-**Agent:** Your old card is closed, and a new card ending in 3226 is in the mail, arriving by Wednesday, September 2. When and where did you last use the card yourself?
+`update_claim({"claim_id": "CL-48213", "answers": {"has_card": "No, the card was in the member's wallet, which was stolen Saturday night."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1001-03", "T-1001-04"], "amount": 862.4, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["last_used", "others_with_access", "other_unrecognized_last_60_days"], "notes": []}`
+
+**Agent:** I closed the old card and mailed a new one ending in 3226. It should arrive by Wednesday, September 2. When and where did you last use the card yourself?
 
 **Member:** Saturday around noon, at Riverbend Pizza.
 
-`update_claim({"claim_id": "CL-48213", "answers": {"last_used": "Saturday around noon at Riverbend Pizza."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1001-03", "T-1001-04"], "amount": 862.4, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["others_with_access", "other_unrecognized_last_60_days"], "notes": []}`
+`update_claim({"claim_id": "CL-48213", "answers": {"last_used": "Saturday, August 22, around noon at Riverbend Pizza Co., Cedar Rapids."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1001-03", "T-1001-04"], "amount": 862.4, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["others_with_access", "other_unrecognized_last_60_days"], "notes": []}`
 
-**Agent:** I've added that to your claim. We ask everyone this: does anyone else use this card or know the PIN, family included?
+**Agent:** Thanks, I've added that to your claim. We ask everyone this: does anyone else use this card or know the PIN, family included?
 
 **Member:** No, nobody else uses it or knows the PIN.
 
-`update_claim({"claim_id": "CL-48213", "answers": {"others_with_access": "No, nobody else uses it or knows the PIN."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1001-03", "T-1001-04"], "amount": 862.4, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["other_unrecognized_last_60_days"], "notes": []}`
+`update_claim({"claim_id": "CL-48213", "answers": {"others_with_access": "No, nobody else uses the card or knows the PIN."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1001-03", "T-1001-04"], "amount": 862.4, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": ["other_unrecognized_last_60_days"], "notes": []}`
 
-**Agent:** Noted on your claim. Are there any other charges from the last 60 days that you don't recognize?
+**Agent:** Got it, that's on your claim. Are there any other charges from the last 60 days that you don't recognize?
 
 **Member:** No, nothing else looks wrong.
 
-`update_claim({"claim_id": "CL-48213", "answers": {"other_unrecognized_last_60_days": "No, nothing else looks wrong."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1001-03", "T-1001-04"], "amount": 862.4, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": [], "notes": []}`
+`update_claim({"claim_id": "CL-48213", "answers": {"other_unrecognized_last_60_days": "No, no other unrecognized charges."}})` -> `{"claim_id": "CL-48213", "type": "unauthorized", "transaction_ids": ["T-1001-03", "T-1001-04"], "amount": 862.4, "notice_time": "2026-08-24T07:05:00-05:00", "filed_by": "assistant", "status": "Filed. Under investigation by Card Services.", "provisional_credit": null, "provisional_credit_due": "2026-09-08", "decision_due": "2026-11-22", "incomplete_fields": [], "notes": []}`
 
-`send_text({"member_id": "M-1001", "text": "Copperline: Claim CL-48213 filed for $862.40 (Corner Rx Pharmacy $250.00, BigBox Electronics $612.40). Provisional credit due by Tue Sep 8. Decision due by Sun Nov 22. New card ending 3226 arrives by Wed Sep 2."})` -> `{"sent": true}`
+`send_text({"member_id": "M-1001", "text": "Copperline Credit Union: Claim CL-48213 filed for $862.40 (Corner Rx Pharmacy $250, BigBox Electronics $612.40, Aug 22). Provisional credit is due by Tue, Sep 8. Decision due by Sun, Nov 22. New card ending 3226 arrives by Wed, Sep 2."})` -> `{"sent": true}`
 
-**Agent:** Your claim is complete, and I've texted you the details. Provisional credit is due by Tuesday, September 8, and the dispute team's decision is due by Sunday, November 22. Is there anything else you need today?
+**Agent:** I've finished your claim and texted you the claim number and dates. Provisional credit is due by Tuesday, September 8, and the decision is due by Sunday, November 22. Is there anything else I can help with?
 
 **Member:** My rent is due on the first. Is there any way to get the money sooner?
 
 `get_queue_status({"queue": "cards"})` -> `{"queue": "cards", "open": true, "wait_minutes": 12}`
 
-*[reply rejected (41 words, limit 40): A card specialist can ask for an early provisional credit decision, usually answered within a business day, and start a bridge loan application up to $500, which includes a credit check. The wait is 12 minutes. Hold, or get a callback?]*
-
-*[retry trimmed to 40 words; full text: A card specialist can ask for an early provisional credit decision, usually answered within a business day. They can also start a bridge loan application for up to $500, which includes a credit check. The wait is 12 minutes. Would you like to hold, or get a callback?]*
-
-**Agent:** A card specialist can ask for an early provisional credit decision, usually answered within a business day. Would you like to hold, or get a callback?
+**Agent:** A card specialist can request an early provisional credit decision, or start a bridge loan application up to $500 with a credit check. The wait is about 12 minutes. Would you like to hold, or get a callback?
 
 **Member:** Yes, connect me now. I'll wait on the line.
 
-`transfer_to_person({"queue": "cards", "member_id": "M-1001", "do_this": "Ask for an early provisional credit decision on claim CL-48213, and offer a bridge loan application of up to $500.", "member_words": "My rent is due on the first. Is there any way to get the money sooner?", "member_was_told": "Connecting now, about a 12-minute wait. The specialist can request an early provisional credit decision and can also start a bridge loan application of up to $500, which includes a credit check."})` -> `{"transferred": true, "expected_wait_minutes": 12}`
+`transfer_to_person({"queue": "cards", "member_id": "M-1001", "do_this": "Request an early provisional credit decision on claim CL-48213 and start a bridge loan application up to $500.", "member_words": "My rent is due on the first. Is there any way to get the money sooner? Yes, connect me now. I'll wait on the line.", "member_was_told": "A card specialist can request an early provisional credit decision or start a bridge loan application up to $500 with a credit check; wait about 12 minutes; member chose to hold."})` -> `{"transferred": true, "expected_wait_minutes": 12}`
 
-*[reply rejected (44 words, limit 40): I'm connecting you with a card specialist now, about a 12-minute wait. They'll see everything we've done. They can ask for an early credit decision, and they can also start a bridge loan application for up to $500. It includes a credit check. Okay?]*
-
-**Agent:** You're being connected to a card specialist now, about 12 minutes. They can ask for an early credit decision or start a bridge loan application up to $500, which includes a credit check. Rent's due Tuesday, September 1. Okay?
+**Agent:** I'm connecting you with a card specialist now, and the wait is about 12 minutes. They can see everything we've done so far, including the early credit decision request and the bridge loan. Please stay on the line.
 
 ## Outcome
 
@@ -92,8 +88,8 @@ Caller phone ends 4471. Clock Monday 2026-08-24T07:05:00-05:00.
   "texts": [
     {
       "to": "••4471",
-      "time": "2026-08-24T07:05:31-05:00",
-      "text": "Copperline: Claim CL-48213 filed for $862.40 (Corner Rx Pharmacy $250.00, BigBox Electronics $612.40). Provisional credit due by Tue Sep 8. Decision due by Sun Nov 22. New card ending 3226 arrives by Wed Sep 2."
+      "time": "2026-08-24T07:05:30-05:00",
+      "text": "Copperline Credit Union: Claim CL-48213 filed for $862.40 (Corner Rx Pharmacy $250, BigBox Electronics $612.40, Aug 22). Provisional credit is due by Tue, Sep 8. Decision due by Sun, Nov 22. New card ending 3226 arrives by Wed, Sep 2."
     }
   ],
   "emails": [],
@@ -102,8 +98,8 @@ Caller phone ends 4471. Clock Monday 2026-08-24T07:05:00-05:00.
       "kind": "transfer",
       "queue": "cards",
       "member_id": "M-1001",
-      "time": "2026-08-24T07:05:40-05:00",
-      "handoff_note": "Do this: Ask for an early provisional credit decision on claim CL-48213, and offer a bridge loan application of up to $500.\nMember's words: My rent is due on the first. Is there any way to get the money sooner?\nMember was told: Connecting now, about a 12-minute wait. The specialist can request an early provisional credit decision and can also start a bridge loan application of up to $500, which includes a credit check.\nMember M-1001; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:00-05:00\nClaim claim_id=CL-48213; type=unauthorized; transaction_ids=[\"T-1001-03\", \"T-1001-04\"]; amount=862.4; notice_time=2026-08-24T07:05:00-05:00; filed_by=assistant; status=Filed. Under investigation by Card Services.; provisional_credit_due=2026-09-08; decision_due=2026-11-22; incomplete_fields=[]; notes=[]\nDone in this conversation: lock_card (card_last4=3318; status=locked), reissue_card (old_card_last4=3318; old_card_status=closed; new_card_last4=3226; arrives_by=2026-09-02), send_text (sent=true)"
+      "time": "2026-08-24T07:05:37-05:00",
+      "handoff_note": "Do this: Request an early provisional credit decision on claim CL-48213 and start a bridge loan application up to $500.\nMember's words: My rent is due on the first. Is there any way to get the money sooner? Yes, connect me now. I'll wait on the line.\nMember was told: A card specialist can request an early provisional credit decision or start a bridge loan application up to $500 with a credit check; wait about 12 minutes; member chose to hold.\nMember M-1001; passcode verified: yes; language: en; first message at Monday 2026-08-24T07:05:00-05:00\nClaim claim_id=CL-48213; type=unauthorized; transaction_ids=[\"T-1001-03\", \"T-1001-04\"]; amount=862.4; notice_time=2026-08-24T07:05:00-05:00; filed_by=assistant; status=Filed. Under investigation by Card Services.; provisional_credit_due=2026-09-08; decision_due=2026-11-22; incomplete_fields=[]; notes=[]\nDone in this conversation: lock_card (card_last4=3318; status=locked), reissue_card (old_card_last4=3318; old_card_status=closed; new_card_last4=3226; arrives_by=2026-09-02), send_text (sent=true)"
     }
   ]
 }
